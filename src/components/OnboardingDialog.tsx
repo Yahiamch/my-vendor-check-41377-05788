@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageUpload } from "@/components/ImageUpload";
 import { supabase } from "@/integrations/supabase/client";
+const db = supabase as any;
 import { toast } from "sonner";
 import { X, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -35,7 +36,7 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    const { error } = await supabase
+    const { error } = await db
       .from("profiles")
       .update({ username, bio, avatar_url: avatarUrl })
       .eq("id", user.id);
@@ -47,7 +48,7 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     }
 
     // Create welcome notification
-    await supabase.from("notifications").insert({
+    await db.from("notifications").insert({
       user_id: user.id,
       type: "welcome",
       title: "Bienvenue sur My Vendors ! 🎉",
@@ -64,7 +65,7 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     if (!user) return;
 
     if (productUrl && productTitle) {
-      const { error } = await supabase.from("products").insert({
+      const { error } = await db.from("products").insert({
         user_id: user.id,
         product_url: productUrl,
         title: productTitle,
@@ -78,7 +79,7 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
       }
     }
 
-    await supabase
+    await db
       .from("profiles")
       .update({ onboarding_completed: true })
       .eq("id", user.id);
@@ -92,7 +93,7 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
 
-    await supabase
+    await db
       .from("profiles")
       .update({ onboarding_completed: true })
       .eq("id", user.id);
