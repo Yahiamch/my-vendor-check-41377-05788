@@ -1,0 +1,112 @@
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthGuard } from "./components/AuthGuard";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import Auth from "./pages/Auth";
+import Home from "./pages/Home";
+import Profile from "./pages/Profile";
+import PublicProfile from "./pages/PublicProfile";
+import AddProduct from "./pages/AddProduct";
+import ProductDetail from "./pages/ProductDetail";
+import Categories from "./pages/Categories";
+import CategoryDetail from "./pages/CategoryDetail";
+import GreenRedValidation from "./pages/GreenRedValidation";
+import Notifications from "./pages/Notifications";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <ThemeProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+        <Routes>
+          <Route path="/auth" element={<Auth />} />
+          <Route
+            path="/"
+            element={
+              <AuthGuard>
+                <Home />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <AuthGuard>
+                <Profile />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/profile/:id"
+            element={
+              <AuthGuard>
+                <PublicProfile />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/add-product"
+            element={
+              <AuthGuard>
+                <AddProduct />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/product/:id"
+            element={
+              <AuthGuard>
+                <ProductDetail />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/categories"
+            element={
+              <AuthGuard>
+                <Categories />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/category/:id"
+            element={
+              <AuthGuard>
+                <CategoryDetail />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/validation"
+            element={
+              <AuthGuard>
+                <GreenRedValidation />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <AuthGuard>
+                <Notifications />
+              </AuthGuard>
+            }
+          />
+          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+    </TooltipProvider>
+    </ThemeProvider>
+  </QueryClientProvider>
+);
+
+export default App;

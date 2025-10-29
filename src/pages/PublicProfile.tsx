@@ -1,0 +1,178 @@
+import { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+const db = supabase as any;
+import { BottomNav } from "@/components/BottomNav";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ArrowLeft } from "lucide-react";
+import { ProductCard } from "@/components/ProductCard";
+
+interface Profile {
+  username: string;
+  bio: string | null;
+  avatar_url: string | null;
+}
+
+interface Product {
+  id: string;
+  title: string;
+  description: string | null;
+  image_url: string | null;
+  product_url: string;
+  platform: string;
+  upvotes: number;
+  downvotes: number;
+  categories: { name: string } | null;
+}
+
+export default function PublicProfile() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProfile();
+  }, [id]);
+
+  const fetchProfile = async () => {
+    if (!id) return;
+
+    const { data: profileData } = await db
+      .from("profiles")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (profileData) {
+      setProfile(profileData);
+    }
+
+    const { data: productsData } = await db
+      .from("products")
+      .select(`
+        *,
+        categories (name)
+      `)
+      .eq("user_id", id)
+      .order("created_at", { ascending: false });
+
+    if (productsData) {
+      setProducts(productsData);
+    }
+
+    setLoading(false);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background pb-24 animate-fade-in">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border/50 bg-card/30 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-4xl items-center justify-start px-4 py-4">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            onClick={() => navigate(-1)}
+            className="hover:bg-secondary/50 hover:scale-110 transition-all duration-300"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-4xl space-y-6 px-4 pt-6">
+        {/* Profile Section */}
+        <div className="flex flex-col items-center space-y-4 animate-slide-up">
+          {/* Avatar with gradient border */}
+          <div className="relative group">
+            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-accent to-primary blur-md opacity-50 animate-glow group-hover:opacity-80 transition-opacity duration-300" />
+            <Avatar className="relative h-24 w-24 border-4 border-background shadow-glow group-hover:scale-105 transition-transform duration-300">
+              <AvatarImage src={profile?.avatar_url || undefined} />
+              <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-3xl text-primary-foreground">
+                {profile?.username?.[0]?.toUpperCase() || "U"}
+              </AvatarFallback>
+            </Avatar>
+          </div>
+
+          {/* Username */}
+          <div className="text-center">
+            <h2 className="text-2xl font-bold">{profile?.username || "Utilisateur"}</h2>
+            <p className="text-sm text-muted-foreground">@{profile?.username?.toLowerCase() || "user"}</p>
+          </div>
+
+          {/* Bio */}
+          {profile?.bio && (
+            <p className="text-center text-sm text-muted-foreground max-w-sm px-4">
+              {profile.bio}
+            </p>
+          )}
+
+          {/* Stats */}
+          <div className="flex gap-8 pt-4">
+            <div className="text-center">
+              <p className="text-2xl font-bold">{products.length}</p>
+              <p className="text-xs text-muted-foreground">Liens</p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold">0</p>
+              <p className="text-xs text-muted-foreground">Abonnés</p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold">0</p>
+              <p className="text-xs text-muted-foreground">Abonnements</p>
+            </div>
+            <div className="text-center">
+              <p className="text-2xl font-bold">0</p>
+              <p className="text-xs text-muted-foreground">Vues</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Products Section */}
+        <section className="space-y-4 pt-6">
+          <h3 className="text-xl font-bold px-1">Liens partagés</h3>
+          {products.length === 0 ? (
+            <Card className="p-12 text-center bg-card/50 backdrop-blur-sm border-border/50">
+              <p className="text-muted-foreground">Aucun lien partagé pour le moment</p>
+            </Card>
+          ) : (
+            <div className="space-y-3">
+              {products.map((product, index) => (
+                <div 
+                  key={product.id}
+                  className="animate-slide-up"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  <ProductCard
+                    id={product.id}
+                    title={product.title}
+                    description={product.description || undefined}
+                    imageUrl={product.image_url || undefined}
+                    productUrl={product.product_url}
+                    platform={product.platform}
+                    category={product.categories?.name}
+                    upvotes={product.upvotes}
+                    downvotes={product.downvotes}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <BottomNav />
+    </div>
+  );
+}
