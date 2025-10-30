@@ -1,4 +1,4 @@
-import { Home, CheckCircle2, Plus, User } from "lucide-react";
+import { Home, Compass, Plus, User } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 
@@ -7,7 +7,7 @@ export function BottomNav() {
 
   const links = [
     { to: "/", icon: Home, label: "Accueil" },
-    { to: "/validation", icon: CheckCircle2, label: "Validation" },
+    { to: "/discover", icon: Compass, label: "Découvrir" },
     { to: "/add-product", icon: Plus, label: "Ajouter" },
     { to: "/profile", icon: User, label: "Profil" },
   ];

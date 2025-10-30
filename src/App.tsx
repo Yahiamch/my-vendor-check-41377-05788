@@ -14,6 +14,9 @@ import ProductDetail from "./pages/ProductDetail";
 import Categories from "./pages/Categories";
 import CategoryDetail from "./pages/CategoryDetail";
 import GreenRedValidation from "./pages/GreenRedValidation";
+import Discover from "./pages/Discover";
+import Followers from "./pages/Followers";
+import Admin from "./pages/Admin";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -89,6 +92,30 @@ const App = () => (
             element={
               <AuthGuard>
                 <GreenRedValidation />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/discover"
+            element={
+              <AuthGuard>
+                <Discover />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/followers/:id"
+            element={
+              <AuthGuard>
+                <Followers />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AuthGuard>
+                <Admin />
               </AuthGuard>
             }
           />

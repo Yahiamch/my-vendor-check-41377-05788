@@ -18,6 +18,7 @@ interface Product {
   platform: string;
   upvotes: number;
   downvotes: number;
+  user_id: string;
   categories: { name: string } | null;
 }
 
@@ -265,6 +266,7 @@ export default function Home() {
                   upvotes={product.upvotes}
                   downvotes={product.downvotes}
                   onVoteUpdate={fetchProducts}
+                  userId={product.user_id}
                 />
               </div>
             ))}

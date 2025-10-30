@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { RepostButton } from "./RepostButton";
+import { ShareButton } from "./ShareButton";
+import { ReportDialog } from "./ReportDialog";
 
 interface ProductCardProps {
   id: string;
@@ -21,6 +24,7 @@ interface ProductCardProps {
   userVote?: "up" | "down" | null;
   commentsCount?: number;
   onVoteUpdate?: () => void;
+  userId?: string;
 }
 
 export function ProductCard({
@@ -36,6 +40,7 @@ export function ProductCard({
   userVote,
   commentsCount = 0,
   onVoteUpdate,
+  userId,
 }: ProductCardProps) {
   const [isVoting, setIsVoting] = useState(false);
   const [currentVote, setCurrentVote] = useState(userVote);
@@ -112,7 +117,10 @@ export function ProductCard({
             <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">{description}</p>
           )}
           <div className="mb-3 flex items-center gap-2">
-            <Badge variant="outline" className="text-xs group-hover:border-primary transition-colors duration-300">
+            <Badge 
+              variant="default" 
+              className="text-xs font-semibold bg-gradient-to-r from-primary to-accent text-primary-foreground border-0 shadow-sm group-hover:shadow-glow transition-all duration-300"
+            >
               {platform}
             </Badge>
           </div>
@@ -141,13 +149,16 @@ export function ProductCard({
             <span>{localDownvotes}</span>
           </Button>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-1">
+          {userId && <RepostButton productId={id} productOwnerId={userId} />}
           <Link to={`/product/${id}`}>
             <Button size="sm" variant="ghost" className="gap-1 hover:scale-110 active:scale-95 transition-all duration-200 group/btn">
               <MessageCircle className="h-4 w-4 group-hover/btn:scale-125 transition-transform duration-300" />
               <span>{commentsCount}</span>
             </Button>
           </Link>
+          <ShareButton url={`/product/${id}`} title={title} text={description} />
+          <ReportDialog reportedProductId={id} />
           <Button size="sm" variant="ghost" asChild className="hover:scale-110 active:scale-95 transition-all duration-200 group/btn">
             <a href={productUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-4 w-4 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform duration-300" />

@@ -8,11 +8,18 @@ import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
+import { FollowButton } from "@/components/FollowButton";
+import { ShareButton } from "@/components/ShareButton";
+import { ReportDialog } from "@/components/ReportDialog";
+import { UserBadge } from "@/components/UserBadge";
 
 interface Profile {
   username: string;
   bio: string | null;
   avatar_url: string | null;
+  followers_count: number;
+  following_count: number;
+  views_count: number;
 }
 
 interface Product {
@@ -36,7 +43,20 @@ export default function PublicProfile() {
 
   useEffect(() => {
     fetchProfile();
+    trackProfileView();
   }, [id]);
+
+  const trackProfileView = async () => {
+    if (!id) return;
+    
+    const { data: { user } } = await db.auth.getUser();
+    
+    // Track view even if not logged in (viewer_id can be null)
+    await db.from("profile_views").insert({
+      profile_id: id,
+      viewer_id: user?.id || null,
+    });
+  };
 
   const fetchProfile = async () => {
     if (!id) return;
@@ -105,9 +125,12 @@ export default function PublicProfile() {
             </Avatar>
           </div>
 
-          {/* Username */}
-          <div className="text-center">
-            <h2 className="text-2xl font-bold">{profile?.username || "Utilisateur"}</h2>
+          {/* Username and Badges */}
+          <div className="text-center space-y-2">
+            <div className="flex items-center justify-center gap-2">
+              <h2 className="text-2xl font-bold">{profile?.username || "Utilisateur"}</h2>
+              {id && <UserBadge userId={id} />}
+            </div>
             <p className="text-sm text-muted-foreground">@{profile?.username?.toLowerCase() || "user"}</p>
           </div>
 
@@ -118,22 +141,38 @@ export default function PublicProfile() {
             </p>
           )}
 
+          {/* Action Buttons */}
+          <div className="flex gap-2">
+            {id && <FollowButton targetUserId={id} onFollowChange={fetchProfile} />}
+            <ShareButton url={`/profile/${id}`} title={`Profil de ${profile?.username}`} />
+            <ReportDialog reportedUserId={id} />
+          </div>
+
           {/* Stats */}
           <div className="flex gap-8 pt-4">
-            <div className="text-center">
+            <div 
+              className="text-center cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => navigate(`/followers/${id}`)}
+            >
               <p className="text-2xl font-bold">{products.length}</p>
               <p className="text-xs text-muted-foreground">Liens</p>
             </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold">0</p>
+            <div 
+              className="text-center cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => navigate(`/followers/${id}`)}
+            >
+              <p className="text-2xl font-bold">{profile?.followers_count || 0}</p>
               <p className="text-xs text-muted-foreground">Abonnés</p>
             </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold">0</p>
+            <div 
+              className="text-center cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => navigate(`/followers/${id}`)}
+            >
+              <p className="text-2xl font-bold">{profile?.following_count || 0}</p>
               <p className="text-xs text-muted-foreground">Abonnements</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold">0</p>
+              <p className="text-2xl font-bold">{profile?.views_count || 0}</p>
               <p className="text-xs text-muted-foreground">Vues</p>
             </div>
           </div>

@@ -24,19 +24,12 @@ interface Category {
 }
 
 const PLATFORMS = [
-  "Taobao",
-  "1688",
-  "Weidian",
-  "Yupoo",
-  "CNFans",
-  "Pandabuy",
-  "Wegobuy",
-  "Superbuy",
-  "DHgate",
-  "AliExpress",
-  "Tmall",
-  "JD.com",
-  "Autre"
+  "kakobuy", "mulebuy", "hipobuy", "eastmallbuy", "gtbuy", "oopbuy",
+  "tigbuy", "rizzitgo", "pingubuy", "pantherbuy", "hoobuy", "cnfans",
+  "acbuy", "ootdbuy", "allchinabuy", "ponybuy", "cssbuy", "orientdig",
+  "bbdbuy", "npbuy", "joyagoo", "sugargoo", "lovegobuy", "superbuy",
+  "basetao", "hubbuycn", "Taobao", "1688", "Weidian", "Yupoo",
+  "Pandabuy", "Wegobuy", "DHgate", "AliExpress", "Tmall", "JD.com", "Autre"
 ];
 
 export default function AddProduct() {
@@ -51,6 +44,7 @@ export default function AddProduct() {
     categoryId: "",
     price: "",
     imageUrl: "",
+    additionalImages: [] as string[], // Max 3 photos total
   });
 
   useEffect(() => {
