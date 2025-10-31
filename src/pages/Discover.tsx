@@ -100,25 +100,27 @@ export default function Discover() {
             <p className="text-muted-foreground">Aucun post pour le moment</p>
           </div>
         ) : (
-          products.map((product, index) => (
-            <div
-              key={product.id}
-              className="animate-slide-up"
-              style={{ animationDelay: `${index * 50}ms` }}
-            >
-              <ProductCard
-                id={product.id}
-                title={product.title}
-                description={product.description || undefined}
-                imageUrl={product.image_url || undefined}
-                productUrl={product.product_url}
-                platform={product.platform}
-                category={product.categories?.name}
-                upvotes={product.upvotes}
-                downvotes={product.downvotes}
-              />
-            </div>
-          ))
+          <div className="grid grid-cols-2 gap-3">
+            {products.map((product, index) => (
+              <div
+                key={product.id}
+                className="animate-slide-up"
+                style={{ animationDelay: `${index * 50}ms` }}
+              >
+                <ProductCard
+                  id={product.id}
+                  title={product.title}
+                  description={product.description || undefined}
+                  imageUrl={product.image_url || undefined}
+                  productUrl={product.product_url}
+                  platform={product.platform}
+                  category={product.categories?.name}
+                  upvotes={product.upvotes}
+                  downvotes={product.downvotes}
+                />
+              </div>
+            ))}
+          </div>
         )}
       </main>
 

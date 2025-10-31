@@ -49,13 +49,18 @@ export default function PublicProfile() {
   const trackProfileView = async () => {
     if (!id) return;
     
-    const { data: { user } } = await db.auth.getUser();
+    const { data: { user } } = await supabase.auth.getUser();
     
-    // Track view even if not logged in (viewer_id can be null)
-    await db.from("profile_views").insert({
-      profile_id: id,
-      viewer_id: user?.id || null,
-    });
+    if (user && user.id !== id) {
+      // Using upsert to handle the unique constraint gracefully
+      await db.from("profile_views").upsert({
+        profile_id: id,
+        viewer_id: user.id
+      }, {
+        onConflict: 'profile_id,viewer_id',
+        ignoreDuplicates: true
+      });
+    }
   };
 
   const fetchProfile = async () => {

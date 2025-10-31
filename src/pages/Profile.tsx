@@ -80,7 +80,8 @@ export default function Profile() {
       }
     }
 
-    const { data: productsData } = await db
+    // Fetch user's own products
+    const { data: ownProducts } = await db
       .from("products")
       .select(`
         *,
@@ -88,6 +89,43 @@ export default function Profile() {
       `)
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
+
+    // Fetch user's reposts
+    const { data: repostsData } = await db
+      .from("reposts")
+      .select(`
+        created_at,
+        original_product_id,
+        products!reposts_original_product_id_fkey (
+          id,
+          title,
+          description,
+          image_url,
+          product_url,
+          platform,
+          upvotes,
+          downvotes,
+          categories (name)
+        )
+      `)
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    // Combine and sort by date
+    const allProducts = [
+      ...(ownProducts || []),
+      ...(repostsData?.map(r => ({
+        ...r.products,
+        is_repost: true,
+        repost_date: r.created_at
+      })) || [])
+    ].sort((a, b) => {
+      const dateA = a.is_repost ? new Date(a.repost_date).getTime() : new Date(a.created_at).getTime();
+      const dateB = b.is_repost ? new Date(b.repost_date).getTime() : new Date(b.created_at).getTime();
+      return dateB - dateA;
+    });
+
+    const productsData = allProducts;
 
     if (productsData) {
       setProducts(productsData);

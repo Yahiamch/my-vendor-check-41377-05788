@@ -255,6 +255,7 @@ export type Database = {
       }
       products: {
         Row: {
+          additional_images: string[] | null
           category_id: string | null
           created_at: string
           description: string | null
@@ -270,6 +271,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          additional_images?: string[] | null
           category_id?: string | null
           created_at?: string
           description?: string | null
@@ -285,6 +287,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          additional_images?: string[] | null
           category_id?: string | null
           created_at?: string
           description?: string | null

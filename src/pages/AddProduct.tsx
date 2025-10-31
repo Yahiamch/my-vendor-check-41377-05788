@@ -44,8 +44,8 @@ export default function AddProduct() {
     categoryId: "",
     price: "",
     imageUrl: "",
-    additionalImages: [] as string[], // Max 3 photos total
   });
+  const [additionalImages, setAdditionalImages] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -76,6 +76,7 @@ export default function AddProduct() {
         category_id: formData.categoryId || null,
         price: formData.price ? parseFloat(formData.price) : null,
         image_url: formData.imageUrl || null,
+        additional_images: additionalImages.filter(Boolean),
       });
 
       if (error) throw error;
@@ -121,11 +122,33 @@ export default function AddProduct() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Image Upload */}
               <div className="space-y-2">
-                <Label>Image du produit *</Label>
+                <Label>Image principale du produit *</Label>
                 <ImageUpload
                   currentImage={formData.imageUrl}
                   onImageUploaded={(url) => setFormData({ ...formData, imageUrl: url })}
                 />
+              </div>
+
+              {/* Additional Images */}
+              <div className="space-y-2">
+                <Label>Images supplémentaires (max 2)</Label>
+                <div className="space-y-2">
+                  {[0, 1].map((index) => (
+                    <ImageUpload
+                      key={index}
+                      currentImage={additionalImages[index] || ""}
+                      onImageUploaded={(url) => {
+                        const newImages = [...additionalImages];
+                        if (url) {
+                          newImages[index] = url;
+                        } else {
+                          newImages.splice(index, 1);
+                        }
+                        setAdditionalImages(newImages);
+                      }}
+                    />
+                  ))}
+                </div>
               </div>
 
               {/* Title */}

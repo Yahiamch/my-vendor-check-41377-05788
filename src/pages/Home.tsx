@@ -248,7 +248,7 @@ export default function Home() {
         {/* Products Feed */}
         <section className="space-y-4">
           <h2 className="text-xl font-bold">Derniers produits</h2>
-          <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
             {displayProducts.map((product, index) => (
               <div 
                 key={product.id}
