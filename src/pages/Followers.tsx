@@ -39,51 +39,61 @@ export default function Followers() {
   const fetchFollowData = async () => {
     if (!id) return;
 
-    // Fetch followers
-    const { data: followersData } = await db
-      .from("follows")
-      .select(`
-        follower_id,
-        profiles!follows_follower_id_fkey (id, username, avatar_url, bio)
-      `)
-      .eq("following_id", id);
+    try {
+      // Fetch followers
+      const { data: followersData, error: followersError } = await db
+        .from("follows")
+        .select(`
+          follower_id,
+          profiles!follows_follower_id_fkey (id, username, avatar_url, bio)
+        `)
+        .eq("following_id", id);
 
-    // Fetch following
-    const { data: followingData } = await db
-      .from("follows")
-      .select(`
-        following_id,
-        profiles!follows_following_id_fkey (id, username, avatar_url, bio)
-      `)
-      .eq("follower_id", id);
+      if (followersError) console.error("Followers error:", followersError);
 
-    // Fetch profile viewers
-    const { data: viewersData } = await db
-      .from("profile_views")
-      .select(`
-        created_at,
-        viewer_id,
-        profiles!profile_views_viewer_id_fkey (id, username, avatar_url, bio)
-      `)
-      .eq("profile_id", id)
-      .order("created_at", { ascending: false });
+      // Fetch following
+      const { data: followingData, error: followingError } = await db
+        .from("follows")
+        .select(`
+          following_id,
+          profiles!follows_following_id_fkey (id, username, avatar_url, bio)
+        `)
+        .eq("follower_id", id);
 
-    if (followersData) {
-      setFollowers(followersData.map((f: any) => f.profiles));
+      if (followingError) console.error("Following error:", followingError);
+
+      // Fetch profile viewers
+      const { data: viewersData, error: viewersError } = await db
+        .from("profile_views")
+        .select(`
+          created_at,
+          viewer_id,
+          profiles!profile_views_viewer_id_fkey (id, username, avatar_url, bio)
+        `)
+        .eq("profile_id", id)
+        .order("created_at", { ascending: false });
+
+      if (viewersError) console.error("Viewers error:", viewersError);
+
+      if (followersData) {
+        setFollowers(followersData.map((f: any) => f.profiles).filter(Boolean));
+      }
+
+      if (followingData) {
+        setFollowing(followingData.map((f: any) => f.profiles).filter(Boolean));
+      }
+
+      if (viewersData) {
+        setViewers(viewersData.map((v: any) => ({
+          ...v.profiles,
+          viewed_at: v.created_at
+        })).filter((v: any) => v.id));
+      }
+    } catch (error) {
+      console.error("Error fetching follow data:", error);
+    } finally {
+      setLoading(false);
     }
-
-    if (followingData) {
-      setFollowing(followingData.map((f: any) => f.profiles));
-    }
-
-    if (viewersData) {
-      setViewers(viewersData.map((v: any) => ({
-        ...v.profiles,
-        viewed_at: v.created_at
-      })));
-    }
-
-    setLoading(false);
   };
 
   const UserCard = ({ user }: { user: User }) => (

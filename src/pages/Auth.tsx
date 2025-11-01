@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import newLogo from "@/assets/new-logo.jpg";
+import logo from "@/assets/logo.png";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -70,8 +70,10 @@ export default function Auth() {
       
       <Card className="relative z-10 w-full max-w-md border-border/50 bg-card/80 backdrop-blur-2xl shadow-2xl shadow-primary/10 animate-scale-in transition-all duration-300 hover:shadow-primary/20">
         <CardHeader className="space-y-1 text-center">
-          <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center rounded-2xl bg-black p-2 shadow-xl transition-all duration-500 hover:scale-110 hover:shadow-2xl hover:shadow-primary/30">
-            <img src={newLogo} alt="Logo" className="h-full w-full object-contain" />
+          <div className="mx-auto mb-6 flex h-32 w-32 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent p-1 shadow-2xl">
+            <div className="h-full w-full rounded-3xl bg-background p-3">
+              <img src={logo} alt="Logo" className="h-full w-full object-contain" />
+            </div>
           </div>
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-fade-in">
             My Vendors
