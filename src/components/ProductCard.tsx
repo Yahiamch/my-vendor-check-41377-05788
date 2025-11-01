@@ -114,17 +114,17 @@ export function ProductCard({
   };
 
   return (
-    <Card className="overflow-hidden border-border bg-card backdrop-blur-sm transition-all hover:shadow-glow group hover:scale-[1.02] duration-300 flex flex-col h-full">
-      <Link to={`/product/${id}`} className="flex flex-col flex-1">
+    <Card className="overflow-hidden border-border bg-card backdrop-blur-sm transition-all hover:shadow-glow group hover:scale-[1.02] duration-300">
+      <Link to={`/product/${id}`}>
         {imageUrl && (
-          <div className="relative h-40 w-full overflow-hidden bg-secondary flex-shrink-0">
+          <div className="relative h-32 w-full overflow-hidden bg-secondary">
             <img src={imageUrl} alt={title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
           </div>
         )}
-        <div className="p-3 flex-1 flex flex-col">
+        <div className="p-3">
           <div className="mb-2 flex items-start justify-between gap-2">
-            <h3 className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300 flex-1">{title}</h3>
+            <h3 className="text-sm font-semibold text-foreground line-clamp-2 group-hover:text-primary transition-colors duration-300">{title}</h3>
           </div>
           {description && (
             <p className="mb-2 line-clamp-1 text-xs text-muted-foreground">{description}</p>
