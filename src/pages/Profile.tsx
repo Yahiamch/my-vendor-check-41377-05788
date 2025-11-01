@@ -34,6 +34,8 @@ interface Product {
   upvotes: number;
   downvotes: number;
   categories: { name: string } | null;
+  is_repost?: boolean;
+  repost_date?: string;
 }
 
 export default function Profile() {
@@ -327,6 +329,7 @@ export default function Profile() {
                     category={product.categories?.name}
                     upvotes={product.upvotes}
                     downvotes={product.downvotes}
+                    isRepost={product.is_repost}
                   />
                 </div>
               ))}

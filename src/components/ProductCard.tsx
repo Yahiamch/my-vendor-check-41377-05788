@@ -25,6 +25,7 @@ interface ProductCardProps {
   commentsCount?: number;
   onVoteUpdate?: () => void;
   userId?: string;
+  isRepost?: boolean;
 }
 
 export function ProductCard({
@@ -41,6 +42,7 @@ export function ProductCard({
   commentsCount = 0,
   onVoteUpdate,
   userId,
+  isRepost = false,
 }: ProductCardProps) {
   const [isVoting, setIsVoting] = useState(false);
   const [currentVote, setCurrentVote] = useState(userVote);
@@ -127,7 +129,15 @@ export function ProductCard({
           {description && (
             <p className="mb-2 line-clamp-1 text-xs text-muted-foreground">{description}</p>
           )}
-          <div className="mb-2 flex items-center gap-1">
+          <div className="mb-2 flex items-center gap-1 flex-wrap">
+            {isRepost && (
+              <Badge 
+                variant="default" 
+                className="text-xs font-semibold bg-yellow-500/20 text-yellow-500 border-yellow-500/50 shadow-sm group-hover:shadow-glow transition-all duration-300"
+              >
+                ♻️ Republié
+              </Badge>
+            )}
             <Badge 
               variant="default" 
               className="text-xs font-semibold bg-gradient-to-r from-primary to-accent text-primary-foreground border-0 shadow-sm group-hover:shadow-glow transition-all duration-300"

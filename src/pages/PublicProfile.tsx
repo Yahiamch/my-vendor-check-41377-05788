@@ -32,6 +32,8 @@ interface Product {
   upvotes: number;
   downvotes: number;
   categories: { name: string } | null;
+  is_repost?: boolean;
+  repost_date?: string;
 }
 
 export default function PublicProfile() {
@@ -76,7 +78,8 @@ export default function PublicProfile() {
       setProfile(profileData);
     }
 
-    const { data: productsData } = await db
+    // Fetch user's own products
+    const { data: ownProducts } = await db
       .from("products")
       .select(`
         *,
@@ -84,6 +87,43 @@ export default function PublicProfile() {
       `)
       .eq("user_id", id)
       .order("created_at", { ascending: false });
+
+    // Fetch user's reposts
+    const { data: repostsData } = await db
+      .from("reposts")
+      .select(`
+        created_at,
+        original_product_id,
+        products!reposts_original_product_id_fkey (
+          id,
+          title,
+          description,
+          image_url,
+          product_url,
+          platform,
+          upvotes,
+          downvotes,
+          categories (name)
+        )
+      `)
+      .eq("user_id", id)
+      .order("created_at", { ascending: false });
+
+    // Combine and sort by date
+    const allProducts = [
+      ...(ownProducts || []),
+      ...(repostsData?.map(r => ({
+        ...r.products,
+        is_repost: true,
+        repost_date: r.created_at
+      })) || [])
+    ].sort((a, b) => {
+      const dateA = a.is_repost ? new Date(a.repost_date).getTime() : new Date(a.created_at).getTime();
+      const dateB = b.is_repost ? new Date(b.repost_date).getTime() : new Date(b.created_at).getTime();
+      return dateB - dateA;
+    });
+
+    const productsData = allProducts;
 
     if (productsData) {
       setProducts(productsData);
@@ -208,6 +248,7 @@ export default function PublicProfile() {
                     category={product.categories?.name}
                     upvotes={product.upvotes}
                     downvotes={product.downvotes}
+                    isRepost={product.is_repost}
                   />
                 </div>
               ))}

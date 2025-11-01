@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Search, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
+import logo from "@/assets/new-logo.png";
 
 interface Product {
   id: string;
@@ -122,7 +123,8 @@ export default function Home() {
       <header className="sticky top-0 z-40 border-b border-border/50 bg-card/80 backdrop-blur-xl shadow-lg">
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="relative">
+            <div className="relative flex items-center gap-3">
+              <img src={logo} alt="My Vendors Logo" className="h-10 w-auto" />
               <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-20 blur-2xl animate-pulse" />
               <h1 className="relative text-2xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
                 My Vendors

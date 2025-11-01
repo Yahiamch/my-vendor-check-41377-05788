@@ -16,11 +16,20 @@ interface User {
   bio: string | null;
 }
 
+interface Viewer {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+  bio: string | null;
+  viewed_at: string;
+}
+
 export default function Followers() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [followers, setFollowers] = useState<User[]>([]);
   const [following, setFollowing] = useState<User[]>([]);
+  const [viewers, setViewers] = useState<Viewer[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -48,12 +57,30 @@ export default function Followers() {
       `)
       .eq("follower_id", id);
 
+    // Fetch profile viewers
+    const { data: viewersData } = await db
+      .from("profile_views")
+      .select(`
+        created_at,
+        viewer_id,
+        profiles!profile_views_viewer_id_fkey (id, username, avatar_url, bio)
+      `)
+      .eq("profile_id", id)
+      .order("created_at", { ascending: false });
+
     if (followersData) {
       setFollowers(followersData.map((f: any) => f.profiles));
     }
 
     if (followingData) {
       setFollowing(followingData.map((f: any) => f.profiles));
+    }
+
+    if (viewersData) {
+      setViewers(viewersData.map((v: any) => ({
+        ...v.profiles,
+        viewed_at: v.created_at
+      })));
     }
 
     setLoading(false);
@@ -99,12 +126,15 @@ export default function Followers() {
 
       <main className="mx-auto max-w-4xl px-4 pt-6">
         <Tabs defaultValue="followers" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 bg-card/50 backdrop-blur-sm">
+          <TabsList className="grid w-full grid-cols-3 bg-card/50 backdrop-blur-sm">
             <TabsTrigger value="followers">
               Abonnés ({followers.length})
             </TabsTrigger>
             <TabsTrigger value="following">
               Abonnements ({following.length})
+            </TabsTrigger>
+            <TabsTrigger value="viewers">
+              Vues ({viewers.length})
             </TabsTrigger>
           </TabsList>
 
@@ -133,6 +163,20 @@ export default function Followers() {
               </div>
             ) : (
               following.map((user) => <UserCard key={user.id} user={user} />)
+            )}
+          </TabsContent>
+
+          <TabsContent value="viewers" className="space-y-3 pt-4">
+            {loading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
+              </div>
+            ) : viewers.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground">
+                Aucune vue pour le moment
+              </div>
+            ) : (
+              viewers.map((viewer) => <UserCard key={viewer.id} user={viewer} />)
             )}
           </TabsContent>
         </Tabs>
