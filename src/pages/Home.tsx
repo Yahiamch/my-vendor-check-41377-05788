@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Plus, Search, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
-import logo from "@/assets/new-logo.png";
+import logo from "@/assets/new-app-logo.png";
 
 interface Product {
   id: string;
@@ -124,7 +124,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="relative flex items-center gap-3">
-              <img src={logo} alt="My Vendors Logo" className="h-10 w-auto" />
+              <img src={logo} alt="My Vendors Logo" className="h-10 w-auto rounded-lg" />
               <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-20 blur-2xl animate-pulse" />
               <h1 className="relative text-2xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
                 My Vendors
@@ -139,7 +139,7 @@ export default function Home() {
             </Link>
           </div>
           
-          <div className="relative group">
+          <div className="relative group" data-tutorial="search">
             <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-lg blur-lg opacity-0 group-focus-within:opacity-100 transition-opacity duration-300" />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 group-focus-within:text-primary transition-colors duration-300" />
             <Input
@@ -206,7 +206,7 @@ export default function Home() {
 
       <main className="mx-auto max-w-4xl space-y-8 p-4">
         {/* Add Product Section */}
-        <section className="relative">
+        <section className="relative" data-tutorial="add-product">
           <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl blur-2xl opacity-50 animate-pulse" />
           <Link to="/add-product">
             <div className="relative flex items-center gap-3 rounded-2xl border border-border/50 bg-card/80 backdrop-blur-xl p-4 transition-all hover:bg-card hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 duration-300 group">
@@ -225,7 +225,7 @@ export default function Home() {
         </section>
 
         {/* Categories */}
-        <section className="space-y-4">
+        <section className="space-y-4" data-tutorial="categories">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold">Catégories</h2>
             <Link to="/categories">

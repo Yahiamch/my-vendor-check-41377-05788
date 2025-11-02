@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthGuard } from "./components/AuthGuard";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { AnnouncementDialog } from "./components/AnnouncementDialog";
+import { OnboardingTutorial } from "./components/OnboardingTutorial";
 import Auth from "./pages/Auth";
 import Home from "./pages/Home";
 import Profile from "./pages/Profile";
@@ -17,6 +19,7 @@ import GreenRedValidation from "./pages/GreenRedValidation";
 import Discover from "./pages/Discover";
 import Followers from "./pages/Followers";
 import Admin from "./pages/Admin";
+import AdminPanel from "./pages/AdminPanel";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -28,7 +31,9 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
+        <AnnouncementDialog />
         <BrowserRouter>
+        <OnboardingTutorial />
         <Routes>
           <Route path="/auth" element={<Auth />} />
           <Route
@@ -116,6 +121,14 @@ const App = () => (
             element={
               <AuthGuard>
                 <Admin />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/admin-panel"
+            element={
+              <AuthGuard>
+                <AdminPanel />
               </AuthGuard>
             }
           />

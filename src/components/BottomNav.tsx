@@ -6,21 +6,22 @@ export function BottomNav() {
   const location = useLocation();
 
   const links = [
-    { to: "/", icon: Home, label: "Accueil" },
-    { to: "/discover", icon: Compass, label: "Découvrir" },
-    { to: "/add-product", icon: Plus, label: "Ajouter" },
-    { to: "/profile", icon: User, label: "Profil" },
+    { to: "/", icon: Home, label: "Accueil", tutorial: "" },
+    { to: "/discover", icon: Compass, label: "Découvrir", tutorial: "" },
+    { to: "/add-product", icon: Plus, label: "Ajouter", tutorial: "" },
+    { to: "/profile", icon: User, label: "Profil", tutorial: "profile" },
   ];
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border/50 bg-card/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-full items-center justify-around px-4 py-3">
-        {links.map(({ to, icon: Icon, label }) => {
+        {links.map(({ to, icon: Icon, label, tutorial }) => {
           const isActive = location.pathname === to;
           return (
             <Link
               key={to}
               to={to}
+              data-tutorial={tutorial}
               className={cn(
                 "flex flex-col items-center gap-1.5 transition-all duration-300 ease-out group",
                 isActive 

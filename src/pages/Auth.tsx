@@ -6,7 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import logo from "@/assets/logo.png";
+import logo from "@/assets/new-app-logo.png";
+import { 
+  emailSchema, 
+  passwordSchema, 
+  usernameSchema, 
+  validateAndSanitize 
+} from "@/utils/validation";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -30,21 +36,58 @@ export default function Auth() {
 
     try {
       if (isLogin) {
+        // Validate email and password
+        const emailResult = validateAndSanitize(emailSchema, email);
+        if (emailResult.success === false) {
+          toast.error(emailResult.error);
+          setLoading(false);
+          return;
+        }
+
+        const passwordResult = validateAndSanitize(passwordSchema, password);
+        if (passwordResult.success === false) {
+          toast.error(passwordResult.error);
+          setLoading(false);
+          return;
+        }
+
         const { error } = await supabase.auth.signInWithPassword({
-          email,
-          password,
+          email: emailResult.data,
+          password: passwordResult.data,
         });
 
         if (error) throw error;
         toast.success("Connexion réussie !");
         navigate("/");
       } else {
+        // Validate all fields for signup
+        const emailResult = validateAndSanitize(emailSchema, email);
+        if (emailResult.success === false) {
+          toast.error(emailResult.error);
+          setLoading(false);
+          return;
+        }
+
+        const passwordResult = validateAndSanitize(passwordSchema, password);
+        if (passwordResult.success === false) {
+          toast.error(passwordResult.error);
+          setLoading(false);
+          return;
+        }
+
+        const usernameResult = validateAndSanitize(usernameSchema, username);
+        if (usernameResult.success === false) {
+          toast.error(usernameResult.error);
+          setLoading(false);
+          return;
+        }
+
         const { error } = await supabase.auth.signUp({
-          email,
-          password,
+          email: emailResult.data,
+          password: passwordResult.data,
           options: {
             data: {
-              username,
+              username: usernameResult.data,
             },
             emailRedirectTo: `${window.location.origin}/`,
           },
@@ -71,8 +114,8 @@ export default function Auth() {
       <Card className="relative z-10 w-full max-w-md border-border/50 bg-card/80 backdrop-blur-2xl shadow-2xl shadow-primary/10 animate-scale-in transition-all duration-300 hover:shadow-primary/20">
         <CardHeader className="space-y-1 text-center">
           <div className="mx-auto mb-6 flex h-32 w-32 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent p-1 shadow-2xl">
-            <div className="h-full w-full rounded-3xl bg-background p-3">
-              <img src={logo} alt="Logo" className="h-full w-full object-contain" />
+            <div className="h-full w-full rounded-3xl bg-background p-4">
+              <img src={logo} alt="Logo" className="h-full w-full object-contain rounded-2xl" />
             </div>
           </div>
           <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-fade-in">
