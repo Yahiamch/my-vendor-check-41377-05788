@@ -59,14 +59,6 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
       return;
     }
 
-    // Create welcome notification
-    await db.from("notifications").insert({
-      user_id: user.id,
-      type: "welcome",
-      title: "Bienvenue sur My Vendors ! 🎉",
-      message: "Votre compte a été créé avec succès. Commencez à partager vos liens préférés !"
-    });
-
     setLoading(false);
     setStep(2);
   };
