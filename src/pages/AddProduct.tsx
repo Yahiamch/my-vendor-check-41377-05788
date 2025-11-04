@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { productTitleSchema, productDescriptionSchema, urlSchema, validateAndSanitize } from "@/utils/validation";
+import { navigateBack } from "@/utils/navigation";
 
 interface Category {
   id: string;
@@ -128,8 +129,8 @@ export default function AddProduct() {
           <Button 
             variant="ghost" 
             size="icon" 
-            onClick={() => navigate(-1)}
-            className="hover:bg-primary/10 transition-colors"
+            onClick={() => navigateBack(navigate)}
+            className="hover:bg-primary/10 transition-colors duration-300"
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>

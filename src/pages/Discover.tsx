@@ -91,11 +91,7 @@ export default function Discover() {
 
       {/* Content */}
       <main className="mx-auto max-w-4xl space-y-3 px-4 pt-6">
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-          </div>
-        ) : products.length === 0 ? (
+        {products.length === 0 && !loading ? (
           <div className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-muted-foreground">Aucun post pour le moment</p>
           </div>

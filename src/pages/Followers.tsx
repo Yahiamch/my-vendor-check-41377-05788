@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UserBadge } from "@/components/UserBadge";
+import { navigateBack } from "@/utils/navigation";
 
 interface User {
   id: string;
@@ -125,7 +126,7 @@ export default function Followers() {
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => navigate(-1)}
+            onClick={() => navigateBack(navigate)}
             className="hover:bg-secondary/50"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -149,11 +150,7 @@ export default function Followers() {
           </TabsList>
 
           <TabsContent value="followers" className="space-y-3 pt-4">
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-              </div>
-            ) : followers.length === 0 ? (
+            {followers.length === 0 && !loading ? (
               <div className="text-center py-12 text-muted-foreground">
                 Aucun abonné pour le moment
               </div>
@@ -163,11 +160,7 @@ export default function Followers() {
           </TabsContent>
 
           <TabsContent value="following" className="space-y-3 pt-4">
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-              </div>
-            ) : following.length === 0 ? (
+            {following.length === 0 && !loading ? (
               <div className="text-center py-12 text-muted-foreground">
                 Aucun abonnement pour le moment
               </div>
@@ -177,11 +170,7 @@ export default function Followers() {
           </TabsContent>
 
           <TabsContent value="viewers" className="space-y-3 pt-4">
-            {loading ? (
-              <div className="flex items-center justify-center py-12">
-                <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-              </div>
-            ) : viewers.length === 0 ? (
+            {viewers.length === 0 && !loading ? (
               <div className="text-center py-12 text-muted-foreground">
                 Aucune vue pour le moment
               </div>

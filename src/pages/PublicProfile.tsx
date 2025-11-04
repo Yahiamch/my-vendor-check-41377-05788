@@ -12,6 +12,7 @@ import { FollowButton } from "@/components/FollowButton";
 import { ShareButton } from "@/components/ShareButton";
 import { ReportDialog } from "@/components/ReportDialog";
 import { UserBadge } from "@/components/UserBadge";
+import { navigateBack } from "@/utils/navigation";
 
 interface Profile {
   username: string;
@@ -148,7 +149,7 @@ export default function PublicProfile() {
           <Button 
             variant="ghost" 
             size="icon" 
-            onClick={() => navigate(-1)}
+            onClick={() => navigateBack(navigate)}
             className="hover:bg-secondary/50 hover:scale-110 transition-all duration-300"
           >
             <ArrowLeft className="h-5 w-5" />

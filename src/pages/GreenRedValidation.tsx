@@ -12,6 +12,7 @@ import { ArrowLeft, ThumbsUp, ThumbsDown } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { urlSchema, validateAndSanitize } from "@/utils/validation";
 import { z } from "zod";
+import { navigateBack } from "@/utils/navigation";
 
 interface Validation {
   id: string;
@@ -122,20 +123,14 @@ export default function GreenRedValidation() {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
+  // Removed loading screen for instant display
 
   return (
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+            <Button variant="ghost" size="icon" onClick={() => navigateBack(navigate)}>
               <ArrowLeft className="h-5 w-5" />
             </Button>
             <h1 className="text-2xl font-bold">Validation Communauté</h1>

@@ -9,6 +9,7 @@ import { ArrowLeft, ThumbsUp, ThumbsDown, ExternalLink, MessageCircle, Send, Tra
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { commentSchema, validateAndSanitize } from "@/utils/validation";
+import { navigateBack } from "@/utils/navigation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -183,13 +184,7 @@ export default function ProductDetail() {
     return currentUserId && (comment.user_id === currentUserId || isAdmin);
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
+  // Removed loading screen for instant display
 
   if (!product) return null;
 
@@ -202,7 +197,7 @@ export default function ProductDetail() {
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" onClick={() => navigateBack(navigate)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <h1 className="text-xl font-bold">Détails du produit</h1>

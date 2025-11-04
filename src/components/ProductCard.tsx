@@ -159,7 +159,7 @@ export function ProductCard({
             variant={currentVote === "up" ? "default" : "outline"}
             onClick={() => handleVote("up")}
             disabled={isVoting}
-            className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-200 group/btn"
+            className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn"
           >
             <ThumbsUp className="h-3 w-3 group-hover/btn:rotate-12 transition-transform duration-300" />
             <span className="text-xs">{localUpvotes}</span>
@@ -169,7 +169,7 @@ export function ProductCard({
             variant={currentVote === "down" ? "destructive" : "outline"}
             onClick={() => handleVote("down")}
             disabled={isVoting}
-            className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-200 group/btn"
+            className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn"
           >
             <ThumbsDown className="h-3 w-3 group-hover/btn:rotate-12 transition-transform duration-300" />
             <span className="text-xs">{localDownvotes}</span>
@@ -178,14 +178,14 @@ export function ProductCard({
         <div className="flex gap-1">
           {userId && <RepostButton productId={id} productOwnerId={userId} />}
           <Link to={`/product/${id}`}>
-            <Button size="sm" variant="ghost" className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-200 group/btn">
+            <Button size="sm" variant="ghost" className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
               <MessageCircle className="h-3 w-3 group-hover/btn:scale-125 transition-transform duration-300" />
               <span className="text-xs">{commentsCount}</span>
             </Button>
           </Link>
           <ShareButton url={`/product/${id}`} title={title} text={description} />
           <ReportDialog reportedProductId={id} />
-          <Button size="sm" variant="ghost" asChild className="h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-200 group/btn">
+          <Button size="sm" variant="ghost" asChild className="h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
             <a href={productUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink className="h-3 w-3 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform duration-300" />
             </a>

@@ -4,6 +4,7 @@ const db = supabase as any;
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { BottomNav } from "@/components/BottomNav";
+import { AnnouncementDialog } from "@/components/AnnouncementDialog";
 import { Button } from "@/components/ui/button";
 import { Plus, Search, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -109,13 +110,7 @@ export default function Home() {
 
   const displayProducts = searchQuery ? searchResults.products : products;
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
+  // Removed loading screen for instant display
 
   return (
     <div className="min-h-screen bg-background pb-24 relative">
@@ -123,8 +118,8 @@ export default function Home() {
       <header className="sticky top-0 z-40 border-b border-border/50 bg-card/80 backdrop-blur-xl shadow-lg">
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-4 py-4">
           <div className="flex items-center justify-between">
-            <div className="relative flex items-center gap-3">
-              <img src={logo} alt="My Vendors Logo" className="h-10 w-auto rounded-lg" />
+            <div className="relative flex items-center justify-center gap-3">
+              <img src={logo} alt="My Vendors Logo" className="h-10 w-10 rounded-lg object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-20 blur-2xl animate-pulse" />
               <h1 className="relative text-2xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
                 My Vendors
@@ -276,6 +271,7 @@ export default function Home() {
         </section>
       </main>
 
+      <AnnouncementDialog />
       <BottomNav />
     </div>
   );

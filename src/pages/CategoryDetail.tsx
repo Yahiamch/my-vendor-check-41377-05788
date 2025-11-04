@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { navigateBack } from "@/utils/navigation";
 
 interface Product {
   id: string;
@@ -63,20 +64,14 @@ export default function CategoryDetail() {
     fetchCategoryAndProducts();
   }, [id]);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    );
-  }
+  // Removed loading screen for instant display
 
   if (!category) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
           <h1 className="mb-4 text-2xl font-bold">Catégorie introuvable</h1>
-          <Button onClick={() => navigate(-1)}>Retour</Button>
+          <Button onClick={() => navigateBack(navigate)}>Retour</Button>
         </div>
       </div>
     );
@@ -86,7 +81,7 @@ export default function CategoryDetail() {
     <div className="min-h-screen bg-background pb-24">
       <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+          <Button variant="ghost" size="icon" onClick={() => navigateBack(navigate)}>
             <ArrowLeft className="h-5 w-5" />
           </Button>
           <div className="flex items-center gap-2">

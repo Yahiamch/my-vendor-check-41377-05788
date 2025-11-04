@@ -14,15 +14,19 @@ export function AnnouncementDialog() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const hasSeenAnnouncement = localStorage.getItem("hasSeenAnnouncement");
+    const hasSeenAnnouncement = localStorage.getItem("hasSeenAnnouncementV2");
     if (!hasSeenAnnouncement) {
       setOpen(true);
     }
   }, []);
 
   const handleClose = () => {
-    localStorage.setItem("hasSeenAnnouncement", "true");
+    localStorage.setItem("hasSeenAnnouncementV2", "true");
     setOpen(false);
+  };
+
+  const handleDiscord = () => {
+    window.open("https://discord.gg/WUkTzTWN23", "_blank");
   };
 
   const handleShare = () => {
@@ -43,23 +47,31 @@ export function AnnouncementDialog() {
       <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border-primary/20">
         <DialogHeader>
           <DialogTitle className="text-2xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            🎉 Nouvelle Version Bientôt !
+            🎉 My Vendors Beta v.2
           </DialogTitle>
           <DialogDescription className="space-y-4 pt-4">
-            <p className="text-base">
-              Une toute nouvelle version de My Vendors arrive bientôt avec plein de nouvelles fonctionnalités !
+            <p className="text-base font-medium">
+              Bienvenue dans la nouvelle version Beta v.2 de My Vendors !
             </p>
-            <div className="bg-primary/10 rounded-lg p-4 space-y-2">
-              <p className="font-semibold flex items-center gap-2">
+            <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg p-4 space-y-3 border border-primary/20">
+              <p className="font-semibold flex items-center gap-2 text-foreground">
                 <ExternalLink className="h-4 w-4" />
                 Rejoignez notre Discord !
               </p>
               <p className="text-sm text-muted-foreground">
-                Restez informé des nouveautés et participez à la communauté.
+                Restez informé des nouveautés, donnez votre feedback et participez à la communauté.
               </p>
+              <Button
+                onClick={handleDiscord}
+                variant="outline"
+                className="w-full gap-2 border-primary/30 hover:bg-primary/10"
+              >
+                <ExternalLink className="h-4 w-4" />
+                Ouvrir Discord
+              </Button>
             </div>
             <p className="text-sm text-muted-foreground">
-              En attendant, partagez l'app avec vos amis pour ne rien manquer !
+              Partagez l'app avec vos amis et profitez des nouvelles fonctionnalités !
             </p>
           </DialogDescription>
         </DialogHeader>
