@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { ArrowLeft, ThumbsUp, ThumbsDown, ExternalLink, MessageCircle, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
+import { commentSchema, validateAndSanitize } from "@/utils/validation";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -117,6 +118,13 @@ export default function ProductDetail() {
   const handleComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newComment.trim() || !id) return;
+
+    // Validate comment content
+    const commentResult = validateAndSanitize(commentSchema, newComment);
+    if (!commentResult.success) {
+      toast.error('error' in commentResult ? commentResult.error : 'Erreur de validation');
+      return;
+    }
 
     setCommenting(true);
     try {

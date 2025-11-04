@@ -70,3 +70,8 @@ export const validateAndSanitize = <T>(
     return { success: false, error: "Validation échouée" };
   }
 };
+
+// Helper to extract error message from validation result
+export const getValidationError = (result: { success: boolean; error?: string }): string => {
+  return result.success ? '' : (result.error || 'Validation échouée');
+};

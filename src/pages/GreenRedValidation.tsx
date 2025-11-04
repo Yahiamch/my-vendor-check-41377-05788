@@ -10,6 +10,8 @@ import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { ArrowLeft, ThumbsUp, ThumbsDown } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
+import { urlSchema, validateAndSanitize } from "@/utils/validation";
+import { z } from "zod";
 
 interface Validation {
   id: string;
@@ -59,6 +61,23 @@ export default function GreenRedValidation() {
       if (!user) {
         toast.error("Vous devez être connecté");
         navigate("/auth");
+        return;
+      }
+
+      // Validate URL
+      const urlResult = validateAndSanitize(urlSchema, formData.productUrl);
+      if (!urlResult.success) {
+        toast.error('error' in urlResult ? urlResult.error : 'Erreur de validation');
+        setLoading(false);
+        return;
+      }
+
+      // Validate question
+      const questionSchema = z.string().trim().min(10, { message: "La question doit contenir au moins 10 caractères" }).max(500, { message: "La question doit contenir moins de 500 caractères" });
+      const questionResult = validateAndSanitize(questionSchema, formData.question);
+      if (!questionResult.success) {
+        toast.error('error' in questionResult ? questionResult.error : 'Erreur de validation');
+        setLoading(false);
         return;
       }
 

@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Loader2 } from "lucide-react";
+import { usernameSchema, bioSchema, validateAndSanitize } from "@/utils/validation";
 
 interface EditProfileDialogProps {
   open: boolean;
@@ -77,6 +78,22 @@ export function EditProfileDialog({ open, onOpenChange, profile, onProfileUpdate
   };
 
   const handleSave = async () => {
+    // Validate username
+    const usernameResult = validateAndSanitize(usernameSchema, username);
+    if (!usernameResult.success) {
+      toast.error('error' in usernameResult ? usernameResult.error : 'Erreur de validation');
+      return;
+    }
+
+    // Validate bio if provided
+    if (bio) {
+      const bioResult = validateAndSanitize(bioSchema, bio);
+      if (!bioResult.success) {
+        toast.error('error' in bioResult ? bioResult.error : 'Erreur de validation');
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -87,7 +104,7 @@ export function EditProfileDialog({ open, onOpenChange, profile, onProfileUpdate
       const { error } = await (supabase as any)
         .from("profiles")
         .update({
-          username,
+          username: usernameResult.data,
           bio: bio || null,
           avatar_url: avatarUrl,
         })

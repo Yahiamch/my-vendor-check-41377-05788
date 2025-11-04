@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
+import { productTitleSchema, productDescriptionSchema, urlSchema, validateAndSanitize } from "@/utils/validation";
 
 interface Category {
   id: string;
@@ -64,6 +65,36 @@ export default function AddProduct() {
       if (!user) {
         toast.error("Vous devez être connecté");
         navigate("/auth");
+        return;
+      }
+
+      // Validate inputs
+      const titleResult = validateAndSanitize(productTitleSchema, formData.title);
+      if (!titleResult.success) {
+        toast.error('error' in titleResult ? titleResult.error : 'Erreur de validation');
+        setLoading(false);
+        return;
+      }
+
+      if (formData.description) {
+        const descResult = validateAndSanitize(productDescriptionSchema, formData.description);
+        if (!descResult.success) {
+          toast.error('error' in descResult ? descResult.error : 'Erreur de validation');
+          setLoading(false);
+          return;
+        }
+      }
+
+      const urlResult = validateAndSanitize(urlSchema, formData.productUrl);
+      if (!urlResult.success) {
+        toast.error('error' in urlResult ? urlResult.error : 'Erreur de validation');
+        setLoading(false);
+        return;
+      }
+
+      if (formData.price && (parseFloat(formData.price) < 0 || parseFloat(formData.price) > 999999)) {
+        toast.error("Le prix doit être entre 0 et 999999€");
+        setLoading(false);
         return;
       }
 

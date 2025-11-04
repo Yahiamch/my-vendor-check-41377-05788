@@ -10,6 +10,7 @@ const db = supabase as any;
 import { toast } from "sonner";
 import { X, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { usernameSchema, bioSchema, productTitleSchema, urlSchema, validateAndSanitize } from "@/utils/validation";
 
 interface OnboardingDialogProps {
   open: boolean;
@@ -27,9 +28,20 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
   const navigate = useNavigate();
 
   const handleStep1 = async () => {
-    if (!username) {
-      toast.error("Veuillez entrer un nom d'utilisateur");
+    // Validate username
+    const usernameResult = validateAndSanitize(usernameSchema, username);
+    if (!usernameResult.success) {
+      toast.error('error' in usernameResult ? usernameResult.error : 'Erreur de validation');
       return;
+    }
+
+    // Validate bio if provided
+    if (bio) {
+      const bioResult = validateAndSanitize(bioSchema, bio);
+      if (!bioResult.success) {
+        toast.error('error' in bioResult ? bioResult.error : 'Erreur de validation');
+        return;
+      }
     }
 
     setLoading(true);
@@ -38,7 +50,7 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
 
     const { error } = await db
       .from("profiles")
-      .update({ username, bio, avatar_url: avatarUrl })
+      .update({ username: usernameResult.data, bio: bio || null, avatar_url: avatarUrl })
       .eq("id", user.id);
 
     if (error) {
@@ -65,10 +77,25 @@ export function OnboardingDialog({ open, onComplete }: OnboardingDialogProps) {
     if (!user) return;
 
     if (productUrl && productTitle) {
+      // Validate product inputs
+      const titleResult = validateAndSanitize(productTitleSchema, productTitle);
+      if (!titleResult.success) {
+        toast.error('error' in titleResult ? titleResult.error : 'Erreur de validation');
+        setLoading(false);
+        return;
+      }
+
+      const urlResult = validateAndSanitize(urlSchema, productUrl);
+      if (!urlResult.success) {
+        toast.error('error' in urlResult ? urlResult.error : 'Erreur de validation');
+        setLoading(false);
+        return;
+      }
+
       const { error } = await db.from("products").insert({
         user_id: user.id,
-        product_url: productUrl,
-        title: productTitle,
+        product_url: urlResult.data,
+        title: titleResult.data,
         platform: "Autre"
       });
 
