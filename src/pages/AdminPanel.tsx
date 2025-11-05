@@ -44,7 +44,7 @@ export default function AdminPanel() {
   const checkAdminStatus = async () => {
     const { data: { user } } = await db.auth.getUser();
     if (!user) {
-      navigate("/auth");
+      navigate("/admin");
       return;
     }
 
@@ -57,7 +57,7 @@ export default function AdminPanel() {
     
     if (!hasAdminRole) {
       toast.error("Accès refusé - Administrateurs uniquement");
-      navigate("/");
+      navigate("/admin");
       return;
     }
 

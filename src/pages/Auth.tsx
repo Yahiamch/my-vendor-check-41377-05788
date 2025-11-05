@@ -186,7 +186,7 @@ export default function Auth() {
             <div className="pt-2 border-t border-border/50">
               <button
                 type="button"
-                onClick={() => navigate("/admin-panel")}
+                onClick={() => navigate("/admin")}
                 className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-all duration-300 hover:scale-105"
               >
                 <Shield className="h-3 w-3" />
