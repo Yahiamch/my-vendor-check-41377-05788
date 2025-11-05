@@ -13,6 +13,7 @@ import {
   usernameSchema, 
   validateAndSanitize 
 } from "@/utils/validation";
+import { Shield } from "lucide-react";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -173,7 +174,7 @@ export default function Auth() {
               {loading ? "Chargement..." : isLogin ? "Se connecter" : "S'inscrire"}
             </Button>
           </form>
-          <div className="mt-4 text-center animate-fade-in delay-500">
+          <div className="mt-4 space-y-3 text-center animate-fade-in delay-500">
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
@@ -181,6 +182,17 @@ export default function Auth() {
             >
               {isLogin ? "Pas encore de compte ? S'inscrire" : "Déjà un compte ? Se connecter"}
             </button>
+            
+            <div className="pt-2 border-t border-border/50">
+              <button
+                type="button"
+                onClick={() => navigate("/admin-panel")}
+                className="inline-flex items-center gap-2 text-xs text-muted-foreground hover:text-primary transition-all duration-300 hover:scale-105"
+              >
+                <Shield className="h-3 w-3" />
+                Accès administrateur
+              </button>
+            </div>
           </div>
         </CardContent>
       </Card>
