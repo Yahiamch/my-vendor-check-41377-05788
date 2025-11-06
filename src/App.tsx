@@ -116,14 +116,7 @@ const App = () => (
               </AuthGuard>
             }
           />
-          <Route
-            path="/admin-login"
-            element={
-              <AuthGuard>
-                <AdminLogin />
-              </AuthGuard>
-            }
-          />
+          <Route path="/admin-login" element={<AdminLogin />} />
           <Route
             path="/admin-panel"
             element={
