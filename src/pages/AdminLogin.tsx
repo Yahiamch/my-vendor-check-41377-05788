@@ -44,55 +44,23 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const ADMIN_PASSWORD = "Yahia59800@";
-      const ADMIN_EMAIL = "admin@myvendors.app";
-
-      if (password !== ADMIN_PASSWORD) {
-        toast.error("Mot de passe incorrect");
-        setLoading(false);
+      // L'utilisateur doit être connecté pour recevoir le rôle admin
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        toast.error("Connectez-vous d'abord, puis entrez le mot de passe admin");
+        navigate("/auth");
         return;
       }
 
-      // 1) Tenter la connexion sur le compte admin
-      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-        email: ADMIN_EMAIL,
-        password: ADMIN_PASSWORD,
+      const { data, error } = await supabase.functions.invoke("grant-admin", {
+        body: { password },
       });
 
-      if (signInError) {
-        // 2) S'il n'existe pas, créer le compte admin puis se connecter
-        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-          email: ADMIN_EMAIL,
-          password: ADMIN_PASSWORD,
-          options: {
-            data: { username: "admin" },
-            emailRedirectTo: `${window.location.origin}/admin-panel`,
-          },
-        });
-
-        if (signUpError) {
-          toast.error(signUpError.message || "Erreur lors de la création du compte admin");
-          return;
-        }
-
-        // Si aucune session (email non confirmé), on retente une connexion directe
-        if (!signUpData.session) {
-          const { error: retryError } = await supabase.auth.signInWithPassword({
-            email: ADMIN_EMAIL,
-            password: ADMIN_PASSWORD,
-          });
-          if (retryError) {
-            toast.error("Impossible de se connecter au compte admin. Vérifiez la configuration d'authentification.");
-            return;
-          }
-        }
-
-        toast.success("Accès administrateur accordé !");
-        navigate("/admin-panel");
+      if (error || !data?.ok) {
+        toast.error("Mot de passe incorrect");
         return;
       }
 
-      // Connexion OK
       toast.success("Accès administrateur accordé !");
       navigate("/admin-panel");
     } catch (error: any) {
