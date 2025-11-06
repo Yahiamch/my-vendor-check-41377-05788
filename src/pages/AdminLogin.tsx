@@ -53,39 +53,50 @@ export default function AdminLogin() {
         return;
       }
 
-      const { data: existingUser } = await supabase.auth.signInWithPassword({
+      // 1) Tenter la connexion sur le compte admin
+      const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: ADMIN_EMAIL,
         password: ADMIN_PASSWORD,
       });
 
-      if (existingUser.user) {
+      if (signInError) {
+        // 2) S'il n'existe pas, créer le compte admin puis se connecter
+        const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+          email: ADMIN_EMAIL,
+          password: ADMIN_PASSWORD,
+          options: {
+            data: { username: "admin" },
+            emailRedirectTo: `${window.location.origin}/admin-panel`,
+          },
+        });
+
+        if (signUpError) {
+          toast.error(signUpError.message || "Erreur lors de la création du compte admin");
+          return;
+        }
+
+        // Si aucune session (email non confirmé), on retente une connexion directe
+        if (!signUpData.session) {
+          const { error: retryError } = await supabase.auth.signInWithPassword({
+            email: ADMIN_EMAIL,
+            password: ADMIN_PASSWORD,
+          });
+          if (retryError) {
+            toast.error("Impossible de se connecter au compte admin. Vérifiez la configuration d'authentification.");
+            return;
+          }
+        }
+
         toast.success("Accès administrateur accordé !");
         navigate("/admin-panel");
+        return;
       }
+
+      // Connexion OK
+      toast.success("Accès administrateur accordé !");
+      navigate("/admin-panel");
     } catch (error: any) {
-      if (error.message?.includes("Invalid login")) {
-        try {
-          const { error: signUpError } = await supabase.auth.signUp({
-            email: "admin@myvendors.app",
-            password: password,
-            options: {
-              data: {
-                username: "admin",
-              },
-              emailRedirectTo: `${window.location.origin}/admin-panel`,
-            },
-          });
-
-          if (signUpError) throw signUpError;
-
-          toast.success("Compte admin créé ! Accès accordé.");
-          navigate("/admin-panel");
-        } catch (signUpErr: any) {
-          toast.error(signUpErr.message || "Erreur lors de la création du compte admin");
-        }
-      } else {
-        toast.error(error.message || "Une erreur est survenue");
-      }
+      toast.error(error?.message || "Une erreur est survenue");
     } finally {
       setLoading(false);
     }
