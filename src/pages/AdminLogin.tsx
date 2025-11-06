@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { Shield, Lock } from "lucide-react";
 import logo from "@/assets/new-app-logo.png";
 
-export default function Admin() {
+export default function AdminLogin() {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);

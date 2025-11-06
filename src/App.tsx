@@ -18,7 +18,7 @@ import CategoryDetail from "./pages/CategoryDetail";
 import GreenRedValidation from "./pages/GreenRedValidation";
 import Discover from "./pages/Discover";
 import Followers from "./pages/Followers";
-import Admin from "./pages/Admin";
+import AdminLogin from "./pages/AdminLogin";
 import AdminPanel from "./pages/AdminPanel";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
@@ -117,10 +117,10 @@ const App = () => (
             }
           />
           <Route
-            path="/admin"
+            path="/admin-login"
             element={
               <AuthGuard>
-                <Admin />
+                <AdminLogin />
               </AuthGuard>
             }
           />
