@@ -20,20 +20,19 @@ export default function AdminLogin() {
   }, []);
 
   const checkIfAlreadyAdmin = async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    
-    if (user) {
-      const { data: roles } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user.id);
+    const token = localStorage.getItem("admin_token");
+    if (!token) {
+      setIsCheckingAuth(false);
+      return;
+    }
 
-      const hasAdminRole = roles?.some((r: any) => r.role === "admin");
-      
-      if (hasAdminRole) {
-        navigate("/admin-panel");
-        return;
-      }
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "verify", token },
+    });
+
+    if (!error && data?.ok) {
+      navigate("/admin-panel");
+      return;
     }
     
     setIsCheckingAuth(false);
@@ -44,31 +43,22 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        toast.error("Connectez-vous d'abord, puis entrez le mot de passe admin");
-        navigate("/auth");
-        setLoading(false);
-        return;
-      }
-
-      const { data, error } = await supabase.functions.invoke("grant-admin", {
-        body: { password },
+      const { data, error } = await supabase.functions.invoke("admin-session", {
+        body: { action: "login", password },
       });
 
-      if (error || !data?.ok) {
+      if (error || !data?.ok || !data?.token) {
         toast.error("Mot de passe incorrect");
         setLoading(false);
         return;
       }
 
+      localStorage.setItem("admin_token", data.token);
       toast.success("Accès administrateur accordé !");
-      
-      // Attendre que le rôle soit bien enregistré avant de rediriger
-      await new Promise(resolve => setTimeout(resolve, 500));
       navigate("/admin-panel");
     } catch (error: any) {
       toast.error(error?.message || "Une erreur est survenue");
+    } finally {
       setLoading(false);
     }
   };

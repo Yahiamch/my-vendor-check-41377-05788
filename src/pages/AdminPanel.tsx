@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-const db = supabase as any;
+
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,20 +42,17 @@ export default function AdminPanel() {
   }, []);
 
   const checkAdminStatus = async () => {
-    const { data: { user } } = await db.auth.getUser();
-    if (!user) {
+    const token = localStorage.getItem("admin_token");
+    if (!token) {
       navigate("/admin-login");
       return;
     }
 
-    const { data: roles } = await db
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", user.id);
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "verify", token },
+    });
 
-    const hasAdminRole = roles?.some((r: any) => r.role === "admin");
-    
-    if (!hasAdminRole) {
+    if (error || !data?.ok) {
       toast.error("Accès refusé - Administrateurs uniquement");
       navigate("/admin-login");
       return;
@@ -67,25 +64,28 @@ export default function AdminPanel() {
   };
 
   const fetchReports = async () => {
-    const { data } = await db
-      .from("reports")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "list_reports", token },
+    });
 
-    if (data) {
-      setReports(data);
+    if (!error && data?.reports) {
+      setReports(data.reports);
+    } else {
+      setReports([]);
     }
   };
 
   const fetchUsers = async () => {
-    const { data } = await db
-      .from("profiles")
-      .select("id, username, avatar_url")
-      .order("created_at", { ascending: false })
-      .limit(50);
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "list_users", token },
+    });
 
-    if (data) {
-      setUsers(data.map((p: any) => ({ id: p.id, profiles: p })));
+    if (!error && data?.users) {
+      setUsers(data.users);
+    } else {
+      setUsers([]);
     }
   };
 
@@ -95,58 +95,43 @@ export default function AdminPanel() {
       return;
     }
 
-    const { data: profile } = await db
-      .from("profiles")
-      .select("id")
-      .eq("username", username)
-      .single();
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "add_role", token, username, role },
+    });
 
-    if (!profile) {
-      toast.error("Utilisateur non trouvé");
-      return;
-    }
-
-    const { error } = await db.from("user_roles").upsert({
-      user_id: profile.id,
-      role,
-    }, { onConflict: "user_id,role" });
-
-    if (!error) {
+    if (!error && data?.ok) {
       toast.success(`Rôle ${role} ajouté avec succès`);
       if (role === "moderator") setModeratorEmail("");
       else setInfluencerEmail("");
     } else {
-      toast.error("Erreur lors de l'ajout du rôle");
+      toast.error(data?.message || "Erreur lors de l'ajout du rôle");
     }
   };
 
   const resolveReport = async (reportId: string, action: "resolved" | "dismissed") => {
-    const { data: { user } } = await db.auth.getUser();
-    
-    const { error } = await db
-      .from("reports")
-      .update({
-        status: action,
-        resolved_at: new Date().toISOString(),
-        resolved_by: user?.id,
-      })
-      .eq("id", reportId);
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "resolve_report", token, reportId, status: action },
+    });
 
-    if (!error) {
+    if (!error && data?.ok) {
       toast.success("Signalement traité");
       fetchReports();
+    } else {
+      toast.error("Erreur lors du traitement");
     }
   };
 
   const deleteProduct = async (productId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce produit ?")) return;
 
-    const { error } = await db
-      .from("products")
-      .delete()
-      .eq("id", productId);
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "delete_product", token, productId },
+    });
 
-    if (!error) {
+    if (!error && data?.ok) {
       toast.success("Produit supprimé");
       fetchReports();
     } else {
@@ -157,12 +142,12 @@ export default function AdminPanel() {
   const deleteComment = async (commentId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce commentaire ?")) return;
 
-    const { error } = await db
-      .from("comments")
-      .delete()
-      .eq("id", commentId);
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "delete_comment", token, commentId },
+    });
 
-    if (!error) {
+    if (!error && data?.ok) {
       toast.success("Commentaire supprimé");
     } else {
       toast.error("Erreur lors de la suppression");
