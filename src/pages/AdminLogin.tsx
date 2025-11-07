@@ -44,11 +44,11 @@ export default function AdminLogin() {
     setLoading(true);
 
     try {
-      // L'utilisateur doit être connecté pour recevoir le rôle admin
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         toast.error("Connectez-vous d'abord, puis entrez le mot de passe admin");
         navigate("/auth");
+        setLoading(false);
         return;
       }
 
@@ -58,14 +58,17 @@ export default function AdminLogin() {
 
       if (error || !data?.ok) {
         toast.error("Mot de passe incorrect");
+        setLoading(false);
         return;
       }
 
       toast.success("Accès administrateur accordé !");
+      
+      // Attendre que le rôle soit bien enregistré avant de rediriger
+      await new Promise(resolve => setTimeout(resolve, 500));
       navigate("/admin-panel");
     } catch (error: any) {
       toast.error(error?.message || "Une erreur est survenue");
-    } finally {
       setLoading(false);
     }
   };
