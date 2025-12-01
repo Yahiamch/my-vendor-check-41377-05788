@@ -10,6 +10,7 @@ import { OnboardingTutorial } from "./components/OnboardingTutorial";
 import Auth from "./pages/Auth";
 import Home from "./pages/Home";
 import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
 import PublicProfile from "./pages/PublicProfile";
 import AddProduct from "./pages/AddProduct";
 import ProductDetail from "./pages/ProductDetail";
@@ -20,6 +21,7 @@ import Discover from "./pages/Discover";
 import Followers from "./pages/Followers";
 import AdminLogin from "./pages/AdminLogin";
 import AdminPanel from "./pages/AdminPanel";
+import ComingSoon from "./pages/ComingSoon";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -49,6 +51,14 @@ const App = () => (
             element={
               <AuthGuard>
                 <Profile />
+              </AuthGuard>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <AuthGuard>
+                <Settings />
               </AuthGuard>
             }
           />
@@ -118,6 +128,7 @@ const App = () => (
           />
           <Route path="/admin-login" element={<AdminLogin />} />
           <Route path="/admin-panel" element={<AdminPanel />} />
+          <Route path="/coming-soon" element={<ComingSoon />} />
           <Route
             path="/notifications"
             element={

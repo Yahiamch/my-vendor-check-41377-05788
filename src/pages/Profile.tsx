@@ -6,7 +6,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Settings, Share2 } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { ProductCard } from "@/components/ProductCard";
 import { EditProfileDialog } from "@/components/EditProfileDialog";
@@ -46,7 +46,6 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
 
   useEffect(() => {
     fetchProfile();
@@ -146,15 +145,16 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-background pb-24 animate-fade-in">
-      {/* Header with Share icon */}
+      {/* Header with Settings icon */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-card/30 backdrop-blur-xl">
         <div className="mx-auto flex max-w-4xl items-center justify-end px-4 py-4">
           <Button 
             variant="ghost" 
             size="icon"
+            onClick={() => navigate("/settings")}
             className="hover:bg-secondary/50 hover:scale-110 transition-all duration-300"
           >
-            <Share2 className="h-5 w-5" />
+            <Settings className="h-5 w-5" />
           </Button>
         </div>
       </header>
@@ -191,9 +191,10 @@ export default function Profile() {
             <Button 
               variant="secondary"
               className="flex-1 bg-secondary/80 hover:bg-secondary border border-border backdrop-blur-sm transition-all hover:scale-[1.05] hover:shadow-lg duration-300"
-              onClick={() => setShowSettings(!showSettings)}
+              onClick={() => navigate("/settings")}
             >
-              {showSettings ? "Profil" : "Paramètres"}
+              <Settings className="mr-2 h-4 w-4" />
+              Paramètres
             </Button>
           </div>
 
@@ -234,78 +235,8 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* Settings Section */}
-        {showSettings ? (
-          <section className="space-y-4 pt-6 animate-fade-in">
-            <h3 className="text-xl font-bold px-1">Paramètres</h3>
-            
-            {/* Appearance */}
-            <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 space-y-4">
-              <h4 className="font-semibold">Apparence</h4>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  {theme === "dark" ? (
-                    <Moon className="h-5 w-5 text-primary" />
-                  ) : (
-                    <Sun className="h-5 w-5 text-primary" />
-                  )}
-                  <div>
-                    <Label htmlFor="theme-toggle" className="text-base font-medium">
-                      Mode {theme === "dark" ? "sombre" : "clair"}
-                    </Label>
-                    <p className="text-sm text-muted-foreground">
-                      Basculer entre les thèmes
-                    </p>
-                  </div>
-                </div>
-                <Switch
-                  id="theme-toggle"
-                  checked={theme === "dark"}
-                  onCheckedChange={toggleTheme}
-                />
-              </div>
-            </div>
-
-            {/* Account */}
-            <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 space-y-4">
-              <h4 className="font-semibold">Compte</h4>
-              <Button
-                variant="destructive"
-                className="w-full gap-2"
-                onClick={handleLogout}
-              >
-                <LogOut className="h-4 w-4" />
-                Se déconnecter
-              </Button>
-            </div>
-
-            {/* Legal */}
-            <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6 space-y-3">
-              <h4 className="font-semibold">Légal</h4>
-              <button className="text-sm text-muted-foreground hover:text-primary transition-colors w-full text-left">
-                Conditions d'utilisation
-              </button>
-              <Separator />
-              <button className="text-sm text-muted-foreground hover:text-primary transition-colors w-full text-left">
-                Politique de confidentialité
-              </button>
-              <Separator />
-              <button className="text-sm text-muted-foreground hover:text-primary transition-colors w-full text-left">
-                Mentions légales
-              </button>
-            </div>
-
-            {/* App Info */}
-            <div className="bg-card/50 backdrop-blur-sm border border-border rounded-xl p-6">
-              <div className="text-center text-sm text-muted-foreground">
-                <p>My Vendors v1.0</p>
-                <p className="mt-1">© 2025 Tous droits réservés</p>
-              </div>
-            </div>
-          </section>
-        ) : (
-          /* Products Section */
-          <section className="space-y-4 pt-6">
+        {/* Products Section */}
+        <section className="space-y-4 pt-6">
           <h3 className="text-xl font-bold px-1">Mes liens partagés</h3>
           {products.length === 0 ? (
             <Card className="p-12 text-center bg-card/50 backdrop-blur-sm border-border/50">
@@ -336,7 +267,6 @@ export default function Profile() {
             </div>
           )}
         </section>
-        )}
       </main>
 
       <OnboardingDialog

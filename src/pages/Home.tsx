@@ -5,8 +5,9 @@ import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
 import { BottomNav } from "@/components/BottomNav";
 import { AnnouncementDialog } from "@/components/AnnouncementDialog";
+import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
-import { Plus, Search, Bell } from "lucide-react";
+import { Search, Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import logo from "@/assets/new-app-logo.png";
@@ -200,23 +201,9 @@ export default function Home() {
       </header>
 
       <main className="mx-auto max-w-4xl space-y-8 p-4">
-        {/* Add Product Section */}
-        <section className="relative" data-tutorial="add-product">
-          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl blur-2xl opacity-50 animate-pulse" />
-          <Link to="/add-product">
-            <div className="relative flex items-center gap-3 rounded-2xl border border-border/50 bg-card/80 backdrop-blur-xl p-4 transition-all hover:bg-card hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 duration-300 group">
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent shadow-lg group-hover:scale-110 group-hover:rotate-12 transition-all duration-300">
-                <div className="absolute inset-0 rounded-full bg-primary/20 blur-lg animate-pulse" />
-                <Plus className="relative h-6 w-6 text-primary-foreground group-hover:rotate-90 transition-transform duration-300" />
-              </div>
-              <div className="flex-1">
-                <h3 className="font-semibold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent group-hover:translate-x-1 transition-transform duration-300">
-                  Partager un lien de produit
-                </h3>
-                <p className="text-sm text-muted-foreground">Ajoutez un lien Taobao, CNFans...</p>
-              </div>
-            </div>
-          </Link>
+        {/* Ad Banner Section */}
+        <section className="relative" data-tutorial="ad-banner">
+          <AdBanner />
         </section>
 
         {/* Categories */}

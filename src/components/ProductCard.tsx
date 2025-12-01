@@ -1,4 +1,4 @@
-import { ThumbsUp, ThumbsDown, MessageCircle, ExternalLink } from "lucide-react";
+import { ThumbsUp, ThumbsDown, MessageCircle, ExternalLink, Flag } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -7,8 +7,6 @@ import { supabase } from "@/integrations/supabase/client";
 const db = supabase as any;
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import { RepostButton } from "./RepostButton";
-import { ShareButton } from "./ShareButton";
 import { ReportDialog } from "./ReportDialog";
 
 interface ProductCardProps {
@@ -152,42 +150,47 @@ export function ProductCard({
           </div>
         </div>
       </Link>
-      <div className="flex items-center justify-between border-t border-border p-2">
-        <div className="flex gap-1">
+      <div className="flex items-center justify-between border-t border-border p-2 gap-2">
+        <div className="flex gap-1 flex-shrink-0">
           <Button
             size="sm"
             variant={currentVote === "up" ? "default" : "outline"}
             onClick={() => handleVote("up")}
             disabled={isVoting}
-            className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn"
+            className="gap-1 h-8 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn"
           >
-            <ThumbsUp className="h-3 w-3 group-hover/btn:rotate-12 transition-transform duration-300" />
-            <span className="text-xs">{localUpvotes}</span>
+            <ThumbsUp className="h-3.5 w-3.5 group-hover/btn:rotate-12 transition-transform duration-300" />
+            <span className="text-xs font-medium">{localUpvotes}</span>
           </Button>
           <Button
             size="sm"
             variant={currentVote === "down" ? "destructive" : "outline"}
             onClick={() => handleVote("down")}
             disabled={isVoting}
-            className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn"
+            className="gap-1 h-8 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn"
           >
-            <ThumbsDown className="h-3 w-3 group-hover/btn:rotate-12 transition-transform duration-300" />
-            <span className="text-xs">{localDownvotes}</span>
+            <ThumbsDown className="h-3.5 w-3.5 group-hover/btn:rotate-12 transition-transform duration-300" />
+            <span className="text-xs font-medium">{localDownvotes}</span>
           </Button>
         </div>
-        <div className="flex gap-1">
-          {userId && <RepostButton productId={id} productOwnerId={userId} />}
+        <div className="flex gap-0.5 items-center flex-shrink-0">
           <Link to={`/product/${id}`}>
-            <Button size="sm" variant="ghost" className="gap-1 h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
-              <MessageCircle className="h-3 w-3 group-hover/btn:scale-125 transition-transform duration-300" />
-              <span className="text-xs">{commentsCount}</span>
+            <Button size="sm" variant="ghost" className="gap-1 h-8 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
+              <MessageCircle className="h-3.5 w-3.5 group-hover/btn:scale-125 transition-transform duration-300" />
+              {commentsCount > 0 && <span className="text-xs">{commentsCount}</span>}
             </Button>
           </Link>
-          <ShareButton url={`/product/${id}`} title={title} text={description} />
-          <ReportDialog reportedProductId={id} />
-          <Button size="sm" variant="ghost" asChild className="h-7 px-2 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
+          <ReportDialog 
+            reportedProductId={id}
+            trigger={
+              <Button size="sm" variant="ghost" className="h-8 w-8 p-0 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
+                <Flag className="h-3.5 w-3.5 group-hover/btn:scale-125 transition-transform duration-300" />
+              </Button>
+            }
+          />
+          <Button size="sm" variant="ghost" asChild className="h-8 w-8 p-0 hover:scale-110 active:scale-95 transition-all duration-300 group/btn">
             <a href={productUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-3 w-3 group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform duration-300" />
+              <ExternalLink className="h-3.5 w-3.5 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform duration-300" />
             </a>
           </Button>
         </div>

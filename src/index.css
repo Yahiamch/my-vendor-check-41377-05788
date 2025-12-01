@@ -149,5 +149,7 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    /* Disable pull-to-refresh on mobile */
+    overscroll-behavior-y: contain;
   }
 }
