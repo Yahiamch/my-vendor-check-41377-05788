@@ -46,7 +46,20 @@ export default function Discover() {
     } else if (filter === "recent") {
       query = query.order("created_at", { ascending: false });
     } else if (filter === "influencers") {
-      query = query.order("profiles(followers_count)", { ascending: false });
+      // First get all influencers
+      const { data: influencers } = await db
+        .from("user_roles")
+        .select("user_id")
+        .eq("role", "influencer");
+      
+      if (influencers && influencers.length > 0) {
+        const influencerIds = influencers.map(i => i.user_id);
+        query = query.in("user_id", influencerIds).order("created_at", { ascending: false });
+      } else {
+        setProducts([]);
+        setLoading(false);
+        return;
+      }
     }
 
     const { data } = await query.limit(50);

@@ -47,11 +47,11 @@ export function AnnouncementDialog() {
       <DialogContent className="sm:max-w-md bg-card/95 backdrop-blur-xl border-primary/20">
         <DialogHeader>
           <DialogTitle className="text-2xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
-            🎉 My Vendors Beta v.2
+            ✨ My Vendors - Version terminée
           </DialogTitle>
           <DialogDescription className="space-y-4 pt-4">
             <p className="text-base font-medium">
-              Bienvenue dans la nouvelle version Beta v.2 de My Vendors !
+              Bienvenue dans My Vendors - La version finale est maintenant disponible !
             </p>
             <div className="bg-gradient-to-r from-primary/10 to-accent/10 rounded-lg p-4 space-y-3 border border-primary/20">
               <p className="font-semibold flex items-center gap-2 text-foreground">

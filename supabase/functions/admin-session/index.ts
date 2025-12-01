@@ -141,6 +141,27 @@ Deno.serve(async (req) => {
       if (pErr || !profile) return json({ ok: false, message: 'Utilisateur non trouvé' }, { status: 404 });
       const { error } = await supabase.from('user_roles').upsert({ user_id: profile.id, role }, { onConflict: 'user_id,role' });
       if (error) return json({ ok: false, message: error.message }, { status: 500 });
+      
+      // Send notification to the user
+      let notificationMessage = '';
+      let notificationTitle = '';
+      
+      if (role === 'moderator') {
+        notificationTitle = '🛡️ Vous êtes maintenant modérateur !';
+        notificationMessage = `Félicitations ! Vous avez été promu modérateur. Mot de passe admin : ${ADMIN_PASSWORD}`;
+      } else if (role === 'influencer') {
+        notificationTitle = '⭐ Vous êtes maintenant influenceur !';
+        notificationMessage = 'Félicitations ! Vous avez été promu influenceur. Votre badge est maintenant visible sur votre profil.';
+      }
+      
+      await supabase.from('notifications').insert({
+        user_id: profile.id,
+        type: 'role_assigned',
+        title: notificationTitle,
+        message: notificationMessage,
+        link: role === 'moderator' ? '/admin-login' : '/profile'
+      });
+      
       return json({ ok: true });
     }
 

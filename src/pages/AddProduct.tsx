@@ -163,9 +163,9 @@ export default function AddProduct() {
 
               {/* Additional Images */}
               <div className="space-y-2">
-                <Label>Images supplémentaires (max 2)</Label>
-                <div className="space-y-2">
-                  {[0, 1].map((index) => (
+                <Label>Images supplémentaires (max 10)</Label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => (
                     <ImageUpload
                       key={index}
                       currentImage={additionalImages[index] || ""}
