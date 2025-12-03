@@ -19,6 +19,7 @@ import { ArrowLeft, Sparkles } from "lucide-react";
 import { ImageUpload } from "@/components/ImageUpload";
 import { productTitleSchema, productDescriptionSchema, urlSchema, validateAndSanitize } from "@/utils/validation";
 import { navigateBack } from "@/utils/navigation";
+import { AdBannerScript } from "@/components/AdBannerScript";
 
 interface Category {
   id: string;
@@ -310,6 +311,9 @@ export default function AddProduct() {
             </form>
           </div>
         </Card>
+
+        {/* Ad Banner */}
+        <AdBannerScript />
       </main>
     </div>
   );
