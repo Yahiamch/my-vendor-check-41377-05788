@@ -9,7 +9,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ArrowLeft } from "lucide-react";
 import { ProductCard } from "@/components/ProductCard";
 import { FollowButton } from "@/components/FollowButton";
-import { ShareButton } from "@/components/ShareButton";
 import { ReportDialog } from "@/components/ReportDialog";
 import { UserBadge } from "@/components/UserBadge";
 import { navigateBack } from "@/utils/navigation";
@@ -190,7 +189,6 @@ export default function PublicProfile() {
           {/* Action Buttons */}
           <div className="flex gap-2">
             {id && <FollowButton targetUserId={id} onFollowChange={fetchProfile} />}
-            <ShareButton url={`/profile/${id}`} title={`Profil de ${profile?.username}`} />
             <ReportDialog reportedUserId={id} />
           </div>
 
