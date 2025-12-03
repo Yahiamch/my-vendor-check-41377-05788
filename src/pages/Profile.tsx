@@ -16,7 +16,8 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, BarChart3 } from "lucide-react";
+import { AdBannerScript } from "@/components/AdBannerScript";
 
 interface Profile {
   username: string;
@@ -206,9 +207,20 @@ export default function Profile() {
             </Button>
           </div>
 
-          {/* Premium Button */}
+          {/* Stats Button */}
           <Button 
-            className="w-full max-w-sm bg-primary hover:bg-primary/90 shadow-button transition-all hover:shadow-[0_8px_40px_hsl(240_100%_60%/0.6)] hover:scale-[1.05] duration-300 group"
+            variant="secondary"
+            className="w-full max-w-sm bg-secondary/80 hover:bg-secondary border border-border backdrop-blur-sm transition-all hover:scale-[1.05] hover:shadow-lg duration-300"
+            onClick={() => navigate("/stats")}
+          >
+            <BarChart3 className="mr-2 h-4 w-4" />
+            Voir mes statistiques
+          </Button>
+
+          {/* Logout Button */}
+          <Button 
+            variant="outline"
+            className="w-full max-w-sm transition-all hover:scale-[1.05] duration-300 group"
             onClick={handleLogout}
           >
             <LogOut className="mr-2 h-4 w-4 group-hover:rotate-12 transition-transform duration-300" />
@@ -275,6 +287,9 @@ export default function Profile() {
             </div>
           )}
         </section>
+
+        {/* Ad Banner */}
+        <AdBannerScript />
       </main>
 
       <OnboardingDialog

@@ -22,6 +22,7 @@ import Followers from "./pages/Followers";
 import AdminLogin from "./pages/AdminLogin";
 import AdminPanel from "./pages/AdminPanel";
 import ComingSoon from "./pages/ComingSoon";
+import Stats from "./pages/Stats";
 import Notifications from "./pages/Notifications";
 import NotFound from "./pages/NotFound";
 
@@ -129,6 +130,14 @@ const App = () => (
           <Route path="/admin-login" element={<AdminLogin />} />
           <Route path="/admin-panel" element={<AdminPanel />} />
           <Route path="/coming-soon" element={<ComingSoon />} />
+          <Route
+            path="/stats"
+            element={
+              <AuthGuard>
+                <Stats />
+              </AuthGuard>
+            }
+          />
           <Route
             path="/notifications"
             element={

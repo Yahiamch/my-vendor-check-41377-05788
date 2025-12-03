@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { commentSchema, validateAndSanitize } from "@/utils/validation";
 import { navigateBack } from "@/utils/navigation";
+import { AdBannerScript } from "@/components/AdBannerScript";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -269,6 +270,9 @@ export default function ProductDetail() {
             </div>
           </div>
         </Card>
+
+        {/* Ad Banner */}
+        <AdBannerScript />
 
         <Card className="border-border bg-card/80 p-6 backdrop-blur-sm">
           <h3 className="mb-4 flex items-center gap-2 text-xl font-bold">
