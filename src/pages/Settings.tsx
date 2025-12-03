@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+const db = supabase as any;
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, Moon, Sun, Bell, Lock, User, LogOut, Trash2 } from "lucide-react";
+import { ArrowLeft, Moon, Sun, Bell, Lock, User, LogOut, Trash2, Heart } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Switch } from "@/components/ui/switch";
@@ -12,6 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { navigateBack } from "@/utils/navigation";
+import { Checkbox } from "@/components/ui/checkbox";
+
+interface Category {
+  id: string;
+  name: string;
+  icon: string | null;
+}
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -20,14 +28,53 @@ export default function Settings() {
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [preferredCategories, setPreferredCategories] = useState<string[]>([]);
 
   useEffect(() => {
     fetchUser();
+    fetchCategories();
   }, []);
 
   const fetchUser = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     setUser(user);
+    if (user) {
+      fetchPreferredCategories(user.id);
+    }
+  };
+
+  const fetchCategories = async () => {
+    const { data } = await db.from("categories").select("*").order("name");
+    if (data) setCategories(data);
+  };
+
+  const fetchPreferredCategories = async (userId: string) => {
+    const { data } = await db
+      .from("user_category_preferences")
+      .select("category_id")
+      .eq("user_id", userId);
+    if (data) {
+      setPreferredCategories(data.map((p: any) => p.category_id));
+    }
+  };
+
+  const toggleCategoryPreference = async (categoryId: string) => {
+    if (!user) return;
+    
+    if (preferredCategories.includes(categoryId)) {
+      await db
+        .from("user_category_preferences")
+        .delete()
+        .eq("user_id", user.id)
+        .eq("category_id", categoryId);
+      setPreferredCategories(prev => prev.filter(id => id !== categoryId));
+    } else {
+      await db
+        .from("user_category_preferences")
+        .insert({ user_id: user.id, category_id: categoryId });
+      setPreferredCategories(prev => [...prev, categoryId]);
+    }
   };
 
   const handleLogout = async () => {
@@ -188,6 +235,38 @@ export default function Settings() {
               checked={theme === "dark"}
               onCheckedChange={toggleTheme}
             />
+          </div>
+        </Card>
+
+        {/* Category Preferences */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border p-6 space-y-6">
+          <div className="flex items-center gap-3">
+            <Heart className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-semibold">Catégories préférées</h2>
+          </div>
+          <Separator />
+          <p className="text-sm text-muted-foreground">
+            Sélectionnez vos catégories préférées pour personnaliser votre fil d'actualités.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            {categories.map((category) => (
+              <div
+                key={category.id}
+                onClick={() => toggleCategoryPreference(category.id)}
+                className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                  preferredCategories.includes(category.id)
+                    ? "bg-primary/20 border-primary"
+                    : "bg-secondary/30 border-border hover:bg-secondary/50"
+                }`}
+              >
+                <span className="text-xl">{category.icon || "📦"}</span>
+                <span className="text-sm font-medium flex-1">{category.name}</span>
+                <Checkbox
+                  checked={preferredCategories.includes(category.id)}
+                  onCheckedChange={() => toggleCategoryPreference(category.id)}
+                />
+              </div>
+            ))}
           </div>
         </Card>
 

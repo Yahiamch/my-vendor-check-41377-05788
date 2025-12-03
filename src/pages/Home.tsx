@@ -7,7 +7,8 @@ import { BottomNav } from "@/components/BottomNav";
 import { AnnouncementDialog } from "@/components/AnnouncementDialog";
 import { AdBanner } from "@/components/AdBanner";
 import { Button } from "@/components/ui/button";
-import { Search, Bell } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Search, Bell, TrendingUp, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import logo from "@/assets/new-app-logo.png";
@@ -23,6 +24,7 @@ interface Product {
   downvotes: number;
   user_id: string;
   categories: { name: string } | null;
+  created_at: string;
 }
 
 interface Category {
@@ -42,9 +44,36 @@ export default function Home() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<{ products: Product[]; profiles: Profile[] }>({ products: [], profiles: [] });
+  const [feedType, setFeedType] = useState<"all" | "personalized">("all");
+  const [followedUserIds, setFollowedUserIds] = useState<string[]>([]);
+  const [preferredCategoryIds, setPreferredCategoryIds] = useState<string[]>([]);
+
+  const fetchPersonalizationData = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    // Get followed users
+    const { data: follows } = await db
+      .from("follows")
+      .select("following_id")
+      .eq("follower_id", user.id);
+    
+    if (follows) {
+      setFollowedUserIds(follows.map((f: any) => f.following_id));
+    }
+
+    // Get preferred categories
+    const { data: prefs } = await db
+      .from("user_category_preferences")
+      .select("category_id")
+      .eq("user_id", user.id);
+    
+    if (prefs) {
+      setPreferredCategoryIds(prefs.map((p: any) => p.category_id));
+    }
+  };
 
   const fetchProducts = async () => {
     const { data, error } = await db
@@ -54,7 +83,7 @@ export default function Home() {
         categories (name)
       `)
       .order("created_at", { ascending: false })
-      .limit(20);
+      .limit(50);
 
     if (!error && data) {
       setProducts(data);
@@ -74,7 +103,7 @@ export default function Home() {
   };
 
   useEffect(() => {
-    Promise.all([fetchProducts(), fetchCategories()]).finally(() => setLoading(false));
+    Promise.all([fetchProducts(), fetchCategories(), fetchPersonalizationData()]);
 
     const channel = supabase
       .channel("products-channel")
@@ -109,9 +138,32 @@ export default function Home() {
     return () => clearTimeout(searchWithDelay);
   }, [searchQuery, products]);
 
-  const displayProducts = searchQuery ? searchResults.products : products;
+  // Get filtered products based on feed type
+  const getFilteredProducts = () => {
+    if (feedType === "all" || (followedUserIds.length === 0 && preferredCategoryIds.length === 0)) {
+      return searchQuery ? searchResults.products : products;
+    }
 
-  // Removed loading screen for instant display
+    const filtered = products.filter(product => {
+      const isFromFollowed = followedUserIds.includes(product.user_id);
+      const isInPreferredCategory = product.categories && 
+        preferredCategoryIds.some(catId => {
+          const cat = categories.find(c => c.id === catId);
+          return cat && cat.name === product.categories?.name;
+        });
+      return isFromFollowed || isInPreferredCategory;
+    });
+
+    return searchQuery 
+      ? filtered.filter(p => 
+          p.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          p.description?.toLowerCase().includes(searchQuery.toLowerCase())
+        )
+      : filtered;
+  };
+
+  const displayProducts = getFilteredProducts();
+  const hasPersonalization = followedUserIds.length > 0 || preferredCategoryIds.length > 0;
 
   return (
     <div className="min-h-screen bg-background pb-24 relative">
@@ -231,30 +283,59 @@ export default function Home() {
 
         {/* Products Feed */}
         <section className="space-y-4">
-          <h2 className="text-xl font-bold">Derniers produits</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {displayProducts.map((product, index) => (
-              <div 
-                key={product.id}
-                className="animate-slide-up"
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                <ProductCard
-                  id={product.id}
-                  title={product.title}
-                  description={product.description || undefined}
-                  imageUrl={product.image_url || undefined}
-                  productUrl={product.product_url}
-                  platform={product.platform}
-                  category={product.categories?.name}
-                  upvotes={product.upvotes}
-                  downvotes={product.downvotes}
-                  onVoteUpdate={fetchProducts}
-                  userId={product.user_id}
-                />
-              </div>
-            ))}
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-bold">
+              {feedType === "personalized" ? "Pour vous" : "Derniers produits"}
+            </h2>
           </div>
+          
+          {hasPersonalization && (
+            <Tabs value={feedType} onValueChange={(v) => setFeedType(v as any)} className="w-full">
+              <TabsList className="grid w-full grid-cols-2 bg-card/50 backdrop-blur-sm">
+                <TabsTrigger value="all" className="gap-2">
+                  <TrendingUp className="h-4 w-4" />
+                  Tous
+                </TabsTrigger>
+                <TabsTrigger value="personalized" className="gap-2">
+                  <Users className="h-4 w-4" />
+                  Pour vous
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          )}
+
+          {displayProducts.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              {feedType === "personalized" 
+                ? "Aucun post de vos abonnements ou catégories préférées. Configurez vos préférences dans les paramètres."
+                : "Aucun produit pour le moment"
+              }
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {displayProducts.map((product, index) => (
+                <div 
+                  key={product.id}
+                  className="animate-slide-up"
+                  style={{ animationDelay: `${index * 50}ms` }}
+                >
+                  <ProductCard
+                    id={product.id}
+                    title={product.title}
+                    description={product.description || undefined}
+                    imageUrl={product.image_url || undefined}
+                    productUrl={product.product_url}
+                    platform={product.platform}
+                    category={product.categories?.name}
+                    upvotes={product.upvotes}
+                    downvotes={product.downvotes}
+                    onVoteUpdate={fetchProducts}
+                    userId={product.user_id}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </main>
 

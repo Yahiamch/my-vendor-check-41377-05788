@@ -1,9 +1,8 @@
-import { Link } from "react-router-dom";
 import { Gift, Sparkles } from "lucide-react";
 
 export function AdBanner() {
   return (
-    <Link to="/coming-soon">
+    <a href="https://bbdbuy.com/wap/#/pages/user/register?query=%7B%22inviter%22%3A%22T2JzaWRpYW4%3D%22%7D" target="_blank" rel="noopener noreferrer">
       <div className="relative group overflow-hidden rounded-2xl border border-border/50 bg-gradient-to-br from-primary/20 via-accent/20 to-primary/20 backdrop-blur-xl p-6 transition-all hover:scale-[1.02] hover:shadow-2xl hover:shadow-primary/20 duration-300 cursor-pointer">
         {/* Animated background */}
         <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-accent/10 blur-2xl opacity-50 animate-pulse" />
@@ -32,6 +31,6 @@ export function AdBanner() {
           </div>
         </div>
       </div>
-    </Link>
+    </a>
   );
 }

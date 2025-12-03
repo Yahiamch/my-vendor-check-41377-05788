@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { ProductCard } from "@/components/ProductCard";
 import { EditProfileDialog } from "@/components/EditProfileDialog";
 import { OnboardingDialog } from "@/components/OnboardingDialog";
+import { UserBadge } from "@/components/UserBadge";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -46,6 +47,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchProfile();
@@ -67,6 +69,7 @@ export default function Profile() {
       navigate("/auth");
       return;
     }
+    setUserId(user.id);
 
     const { data: profileData } = await db
       .from("profiles")
@@ -173,10 +176,15 @@ export default function Profile() {
             </Avatar>
           </div>
 
-          {/* Username */}
-          <div className="text-center">
+          {/* Username and Badges */}
+          <div className="text-center space-y-2">
             <h2 className="text-2xl font-bold">{profile?.username || "Utilisateur"}</h2>
             <p className="text-sm text-muted-foreground">@{profile?.username?.toLowerCase() || "user"}</p>
+            {userId && (
+              <div className="flex justify-center gap-2 pt-1">
+                <UserBadge userId={userId} />
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}
