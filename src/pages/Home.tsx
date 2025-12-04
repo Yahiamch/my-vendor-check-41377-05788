@@ -252,7 +252,7 @@ export default function Home() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-8 p-4">
+      <main className="mx-auto max-w-4xl space-y-6 p-4">
         {/* Ad Banner Section */}
         <section className="relative" data-tutorial="ad-banner">
           <AdBanner />
@@ -313,26 +313,21 @@ export default function Home() {
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              {displayProducts.map((product, index) => (
-                <div 
+              {displayProducts.map((product) => (
+                <ProductCard
                   key={product.id}
-                  className="animate-slide-up"
-                  style={{ animationDelay: `${index * 50}ms` }}
-                >
-                  <ProductCard
-                    id={product.id}
-                    title={product.title}
-                    description={product.description || undefined}
-                    imageUrl={product.image_url || undefined}
-                    productUrl={product.product_url}
-                    platform={product.platform}
-                    category={product.categories?.name}
-                    upvotes={product.upvotes}
-                    downvotes={product.downvotes}
-                    onVoteUpdate={fetchProducts}
-                    userId={product.user_id}
-                  />
-                </div>
+                  id={product.id}
+                  title={product.title}
+                  description={product.description || undefined}
+                  imageUrl={product.image_url || undefined}
+                  productUrl={product.product_url}
+                  platform={product.platform}
+                  category={product.categories?.name}
+                  upvotes={product.upvotes}
+                  downvotes={product.downvotes}
+                  onVoteUpdate={fetchProducts}
+                  userId={product.user_id}
+                />
               ))}
             </div>
           )}

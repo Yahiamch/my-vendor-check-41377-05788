@@ -7,6 +7,7 @@ import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { navigateBack } from "@/utils/navigation";
+import { AdBannerScript } from "@/components/AdBannerScript";
 
 interface Category {
   id: string;
@@ -18,7 +19,6 @@ interface Category {
 export default function Categories() {
   const navigate = useNavigate();
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -30,13 +30,10 @@ export default function Categories() {
       if (!error && data) {
         setCategories(data);
       }
-      setLoading(false);
     };
 
     fetchCategories();
   }, []);
-
-  // Removed loading screen for instant display
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -50,6 +47,8 @@ export default function Categories() {
       </header>
 
       <main className="mx-auto max-w-4xl space-y-6 p-4">
+        <AdBannerScript />
+        
         <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
           {categories.map((category) => (
             <CategoryCard
@@ -61,6 +60,8 @@ export default function Categories() {
             />
           ))}
         </div>
+
+        <AdBannerScript />
       </main>
 
       <BottomNav />

@@ -9,8 +9,16 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Shield, Key, Users, Flag, Trash2, UserX, Eye, Mail } from "lucide-react";
+import { Shield, Key, Users, Flag, Trash2, UserX, Eye, Ban } from "lucide-react";
 import { toast } from "sonner";
+
+interface BannedUser {
+  id: string;
+  user_id: string;
+  banned_at: string;
+  reason: string | null;
+  profiles: { username: string; avatar_url: string | null } | null;
+}
 
 interface Report {
   id: string;
@@ -36,6 +44,8 @@ export default function AdminPanel() {
   const [users, setUsers] = useState<UserData[]>([]);
   const [moderatorEmail, setModeratorEmail] = useState("");
   const [influencerEmail, setInfluencerEmail] = useState("");
+  const [banUsername, setBanUsername] = useState("");
+  const [bannedUsers, setBannedUsers] = useState<BannedUser[]>([]);
 
   useEffect(() => {
     checkAdminStatus();
@@ -59,8 +69,53 @@ export default function AdminPanel() {
     }
 
     setIsAdmin(true);
-    await Promise.all([fetchReports(), fetchUsers()]);
+    await Promise.all([fetchReports(), fetchUsers(), fetchBannedUsers()]);
     setLoading(false);
+  };
+
+  const fetchBannedUsers = async () => {
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "list_banned", token },
+    });
+
+    if (!error && data?.banned) {
+      setBannedUsers(data.banned);
+    }
+  };
+
+  const banUser = async (username: string) => {
+    if (!username) {
+      toast.error("Username requis");
+      return;
+    }
+
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "ban_user", token, username },
+    });
+
+    if (!error && data?.ok) {
+      toast.success("Utilisateur banni");
+      setBanUsername("");
+      fetchBannedUsers();
+    } else {
+      toast.error(data?.message || "Erreur lors du bannissement");
+    }
+  };
+
+  const unbanUser = async (id: string) => {
+    const token = localStorage.getItem("admin_token");
+    const { data, error } = await supabase.functions.invoke("admin-session", {
+      body: { action: "unban_user", token, oderId: id },
+    });
+
+    if (!error && data?.ok) {
+      toast.success("Utilisateur débanni");
+      fetchBannedUsers();
+    } else {
+      toast.error("Erreur lors du débannissement");
+    }
   };
 
   const fetchReports = async () => {
@@ -175,21 +230,25 @@ export default function AdminPanel() {
 
       <main className="mx-auto max-w-4xl p-4 space-y-6">
         <Tabs defaultValue="reports" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 bg-card/50 backdrop-blur-sm">
-            <TabsTrigger value="reports" className="gap-2">
-              <Flag className="h-4 w-4" />
+          <TabsList className="grid w-full grid-cols-5 bg-card/50 backdrop-blur-sm">
+            <TabsTrigger value="reports" className="gap-1 text-xs px-2">
+              <Flag className="h-3 w-3" />
               Signalements
             </TabsTrigger>
-            <TabsTrigger value="users" className="gap-2">
-              <Eye className="h-4 w-4" />
+            <TabsTrigger value="users" className="gap-1 text-xs px-2">
+              <Eye className="h-3 w-3" />
               Utilisateurs
             </TabsTrigger>
-            <TabsTrigger value="moderators" className="gap-2">
-              <Key className="h-4 w-4" />
-              Modérateurs
+            <TabsTrigger value="ban" className="gap-1 text-xs px-2">
+              <Ban className="h-3 w-3" />
+              Bannis
             </TabsTrigger>
-            <TabsTrigger value="influencers" className="gap-2">
-              <Users className="h-4 w-4" />
+            <TabsTrigger value="moderators" className="gap-1 text-xs px-2">
+              <Key className="h-3 w-3" />
+              Modos
+            </TabsTrigger>
+            <TabsTrigger value="influencers" className="gap-1 text-xs px-2">
+              <Users className="h-3 w-3" />
               Influenceurs
             </TabsTrigger>
           </TabsList>
@@ -251,6 +310,81 @@ export default function AdminPanel() {
                 </Card>
               ))
             )}
+          </TabsContent>
+
+          {/* Ban Tab */}
+          <TabsContent value="ban" className="space-y-4 pt-4">
+            <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Ban className="h-5 w-5 text-destructive" />
+                  Bannir un utilisateur
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Username de l'utilisateur à bannir</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      value={banUsername}
+                      onChange={(e) => setBanUsername(e.target.value)}
+                      placeholder="username"
+                    />
+                    <Button 
+                      variant="destructive"
+                      onClick={() => banUser(banUsername)}
+                    >
+                      Bannir
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+              <CardHeader>
+                <CardTitle>Utilisateurs bannis ({bannedUsers.length})</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {bannedUsers.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-4">Aucun utilisateur banni</p>
+                ) : (
+                  bannedUsers.map((banned) => (
+                    <div
+                      key={banned.id}
+                      className="flex items-center justify-between p-3 rounded-lg border border-destructive/30 bg-destructive/5"
+                    >
+                      <div className="flex items-center gap-3">
+                        {banned.profiles?.avatar_url ? (
+                          <img
+                            src={banned.profiles.avatar_url}
+                            alt={banned.profiles.username}
+                            className="h-10 w-10 rounded-full object-cover"
+                          />
+                        ) : (
+                          <div className="h-10 w-10 rounded-full bg-destructive/20 flex items-center justify-center">
+                            {banned.profiles?.username[0]?.toUpperCase() || "?"}
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-medium">@{banned.profiles?.username || "Inconnu"}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Banni le {new Date(banned.banned_at).toLocaleDateString("fr-FR")}
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => unbanUser(banned.id)}
+                      >
+                        Débannir
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Users Tab */}

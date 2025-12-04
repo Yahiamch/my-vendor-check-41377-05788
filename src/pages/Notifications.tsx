@@ -88,7 +88,7 @@ export default function Notifications() {
       <header className="sticky top-0 z-50 border-b border-border bg-card/80 backdrop-blur-xl shadow-lg">
         <div className="mx-auto flex max-w-4xl items-center gap-4 px-4 py-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 backdrop-blur-sm">
-            <Bell className="h-5 w-5 text-primary animate-pulse" />
+            <Bell className="h-5 w-5 text-primary" />
           </div>
           <h1 className="text-2xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
             Notifications
@@ -98,31 +98,24 @@ export default function Notifications() {
 
       <main className="mx-auto max-w-4xl space-y-3 p-4">
         {notifications.length === 0 ? (
-          <Card className="p-12 text-center bg-card/50 backdrop-blur-xl border-border/50 shadow-lg animate-fade-in">
-            <div className="relative">
-              <div className="absolute inset-0 bg-primary/5 rounded-full blur-3xl animate-pulse" />
-              <Bell className="relative mx-auto h-12 w-12 text-muted-foreground mb-4" />
-            </div>
+          <Card className="p-12 text-center bg-card/50 backdrop-blur-xl border-border/50 shadow-lg">
+            <Bell className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
             <p className="text-muted-foreground">Aucune notification pour le moment</p>
           </Card>
         ) : (
-          notifications.map((notification, index) => (
+          notifications.map((notification) => (
             <Card
               key={notification.id}
-              className={`group p-4 cursor-pointer transition-all duration-300 hover:shadow-xl hover:scale-[1.02] border-border/50 backdrop-blur-xl animate-slide-up ${
-                !notification.read ? "bg-primary/5 border-primary/20 shadow-primary/10" : "bg-card/50"
+              className={`group p-4 cursor-pointer transition-colors hover:shadow-lg border-border/50 backdrop-blur-xl ${
+                !notification.read ? "bg-primary/5 border-primary/20" : "bg-card/50"
               }`}
-              style={{ animationDelay: `${index * 50}ms` }}
               onClick={() => handleNotificationClick(notification)}
             >
               <div className="flex items-start gap-3">
-                <div className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-all duration-300 group-hover:scale-110 ${
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
                   !notification.read ? "bg-primary/20" : "bg-muted"
                 }`}>
-                  {!notification.read && (
-                    <div className="absolute inset-0 rounded-full bg-primary/20 blur-md animate-pulse" />
-                  )}
-                  <Bell className={`relative h-5 w-5 transition-all duration-300 ${!notification.read ? "text-primary" : "text-muted-foreground"}`} />
+                  <Bell className={`h-5 w-5 ${!notification.read ? "text-primary" : "text-muted-foreground"}`} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-foreground">{notification.title}</h3>
@@ -136,7 +129,7 @@ export default function Notifications() {
                     })}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1">
                   {!notification.read && (
                     <Button
                       size="icon"

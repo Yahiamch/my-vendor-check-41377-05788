@@ -192,6 +192,50 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    if (action === 'ban_user') {
+      const { username, reason } = body as { username?: string; reason?: string };
+      if (!username) return json({ ok: false, message: 'Username requis' }, { status: 400 });
+      
+      const { data: profile, error: pErr } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('username', username)
+        .single();
+      
+      if (pErr || !profile) return json({ ok: false, message: 'Utilisateur non trouvé' }, { status: 404 });
+      
+      const { error } = await supabase.from('banned_users').insert({
+        user_id: profile.id,
+        reason: reason || 'Banni par un administrateur'
+      });
+      
+      if (error) return json({ ok: false, message: error.message }, { status: 500 });
+      
+      // Delete all user's products
+      await supabase.from('products').delete().eq('user_id', profile.id);
+      
+      return json({ ok: true });
+    }
+
+    if (action === 'list_banned') {
+      const { data, error } = await supabase
+        .from('banned_users')
+        .select('*, profiles:user_id(username, avatar_url)')
+        .order('banned_at', { ascending: false });
+      
+      if (error) return json({ ok: false, message: error.message }, { status: 500 });
+      return json({ ok: true, banned: data });
+    }
+
+    if (action === 'unban_user') {
+      const { oderId } = body as { oderId?: string };
+      if (!oderId) return json({ ok: false, message: 'ID requis' }, { status: 400 });
+      
+      const { error } = await supabase.from('banned_users').delete().eq('id', oderId);
+      if (error) return json({ ok: false, message: error.message }, { status: 500 });
+      return json({ ok: true });
+    }
+
     return json({ ok: false, message: 'Action inconnue' }, { status: 400 });
   } catch (e) {
     console.error('admin-session error', e);
