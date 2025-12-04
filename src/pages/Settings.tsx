@@ -5,16 +5,16 @@ const db = supabase as any;
 import { BottomNav } from "@/components/BottomNav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowLeft, Moon, Sun, Bell, Lock, User, LogOut, Trash2, Heart } from "lucide-react";
+import { ArrowLeft, Moon, Sun, Bell, Lock, User, LogOut, Trash2, Heart, Globe } from "lucide-react";
 import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage, languages } from "@/contexts/LanguageContext";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { navigateBack } from "@/utils/navigation";
 import { Checkbox } from "@/components/ui/checkbox";
-
 interface Category {
   id: string;
   name: string;
@@ -24,6 +24,7 @@ interface Category {
 export default function Settings() {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
+  const { language, setLanguage } = useLanguage();
   const [user, setUser] = useState<any>(null);
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -235,6 +236,35 @@ export default function Settings() {
               checked={theme === "dark"}
               onCheckedChange={toggleTheme}
             />
+          </div>
+        </Card>
+
+        {/* Language Settings */}
+        <Card className="bg-card/50 backdrop-blur-sm border-border p-6 space-y-6">
+          <div className="flex items-center gap-3">
+            <Globe className="h-5 w-5 text-primary" />
+            <h2 className="text-lg font-semibold">Langue / Language</h2>
+          </div>
+          <Separator />
+          
+          <div className="grid grid-cols-1 gap-2">
+            {languages.map((lang) => (
+              <button
+                key={lang.code}
+                onClick={() => setLanguage(lang.code)}
+                className={`flex items-center gap-3 p-3 rounded-lg border transition-all ${
+                  language === lang.code
+                    ? "bg-primary/20 border-primary"
+                    : "bg-secondary/30 border-border hover:bg-secondary/50"
+                }`}
+              >
+                <span className="text-2xl">{lang.flag}</span>
+                <span className="font-medium">{lang.name}</span>
+                {language === lang.code && (
+                  <span className="ml-auto text-primary">✓</span>
+                )}
+              </button>
+            ))}
           </div>
         </Card>
 
