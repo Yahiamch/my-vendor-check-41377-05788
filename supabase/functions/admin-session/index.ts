@@ -1,5 +1,6 @@
 // Admin session edge function: verifies admin password and issues a short-lived token,
 // and proxies admin actions using the service role key.
+// Includes rate limiting to prevent brute-force attacks.
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -7,6 +8,48 @@ const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
+
+// In-memory rate limiting store (resets on function cold start)
+const loginAttempts = new Map<string, { count: number; resetAt: number; lockedUntil: number }>();
+
+const MAX_ATTEMPTS = 5;
+const RATE_LIMIT_WINDOW = 60 * 60 * 1000; // 1 hour
+const LOCKOUT_DURATION = 15 * 60 * 1000; // 15 minutes lockout after max attempts
+
+function checkRateLimit(ip: string): { allowed: boolean; message?: string } {
+  const now = Date.now();
+  const attempts = loginAttempts.get(ip);
+  
+  if (!attempts) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW, lockedUntil: 0 });
+    return { allowed: true };
+  }
+  
+  if (attempts.lockedUntil > now) {
+    const remainingMinutes = Math.ceil((attempts.lockedUntil - now) / 60000);
+    return { allowed: false, message: `Trop de tentatives. Réessayez dans ${remainingMinutes} minutes.` };
+  }
+  
+  if (attempts.resetAt < now) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW, lockedUntil: 0 });
+    return { allowed: true };
+  }
+  
+  if (attempts.count >= MAX_ATTEMPTS) {
+    attempts.lockedUntil = now + LOCKOUT_DURATION;
+    return { allowed: false, message: `Trop de tentatives. Réessayez dans 15 minutes.` };
+  }
+  
+  attempts.count++;
+  return { allowed: true };
+}
+
+function recordFailedAttempt(ip: string): void {
+  const attempts = loginAttempts.get(ip);
+  if (attempts && attempts.count >= MAX_ATTEMPTS) {
+    attempts.lockedUntil = Date.now() + LOCKOUT_DURATION;
+  }
+}
 
 function json(body: unknown, init: ResponseInit = {}) {
   return new Response(JSON.stringify(body), {
@@ -37,7 +80,6 @@ async function hmac(data: string, secret: string): Promise<string> {
   );
   const sig = await crypto.subtle.sign('HMAC', key, enc.encode(data));
   const bytes = new Uint8Array(sig);
-  // base64url
   let base64 = btoa(String.fromCharCode(...bytes));
   base64 = base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
   return base64;
@@ -88,13 +130,33 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const action = body.action as string | undefined;
 
+    // Get client IP for rate limiting
+    const clientIP = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 
+                     req.headers.get('x-real-ip') || 
+                     'unknown';
+
     if (action === 'login') {
+      // Check rate limit before processing login
+      const rateCheck = checkRateLimit(clientIP);
+      if (!rateCheck.allowed) {
+        console.log(`Rate limited IP: ${clientIP}`);
+        return json({ ok: false, error: rateCheck.message }, { status: 429 });
+      }
+
       const password = body.password as string | undefined;
-      if (!password) return json({ ok: false, message: 'Password manquant' }, { status: 400 });
-      if (password !== ADMIN_PASSWORD) return json({ ok: false, message: 'Mot de passe invalide' }, { status: 401 });
+      if (!password) return json({ ok: false, error: 'Password manquant' }, { status: 400 });
+      
+      if (password !== ADMIN_PASSWORD) {
+        recordFailedAttempt(clientIP);
+        console.log(`Failed login attempt from IP: ${clientIP}`);
+        return json({ ok: false, error: 'Mot de passe invalide' }, { status: 401 });
+      }
+      
       const iat = Math.floor(Date.now() / 1000);
-      const exp = iat + 60 * 60 * 6; // 6h
+      // Reduced token lifetime to 30 minutes (from 6 hours)
+      const exp = iat + 60 * 30;
       const token = await signToken({ iat, exp, scope: 'admin' });
+      console.log(`Successful admin login from IP: ${clientIP}`);
       return json({ ok: true, token });
     }
 
@@ -125,7 +187,6 @@ Deno.serve(async (req) => {
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) return json({ ok: false, message: error.message }, { status: 500 });
-      // Adapt to AdminPanel expected shape: { id, profiles: { username, avatar_url } }
       const users = (data || []).map((p: any) => ({ id: p.id, profiles: { username: p.username, avatar_url: p.avatar_url } }));
       return json({ ok: true, users });
     }
@@ -142,13 +203,13 @@ Deno.serve(async (req) => {
       const { error } = await supabase.from('user_roles').upsert({ user_id: profile.id, role }, { onConflict: 'user_id,role' });
       if (error) return json({ ok: false, message: error.message }, { status: 500 });
       
-      // Send notification to the user
+      // Send notification to the user (WITHOUT exposing admin password)
       let notificationMessage = '';
       let notificationTitle = '';
       
       if (role === 'moderator') {
         notificationTitle = '🛡️ Vous êtes maintenant modérateur !';
-        notificationMessage = `Félicitations ! Vous avez été promu modérateur. Mot de passe admin : ${ADMIN_PASSWORD}`;
+        notificationMessage = 'Félicitations ! Vous avez été promu modérateur. Vous pouvez maintenant accéder au panneau d\'administration.';
       } else if (role === 'influencer') {
         notificationTitle = '⭐ Vous êtes maintenant influenceur !';
         notificationMessage = 'Félicitations ! Vous avez été promu influenceur. Votre badge est maintenant visible sur votre profil.';
