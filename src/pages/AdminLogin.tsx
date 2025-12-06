@@ -20,7 +20,7 @@ export default function AdminLogin() {
   }, []);
 
   const checkIfAlreadyAdmin = async () => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     if (!token) {
       setIsCheckingAuth(false);
       return;
@@ -48,12 +48,13 @@ export default function AdminLogin() {
       });
 
       if (error || !data?.ok || !data?.token) {
-        toast.error("Mot de passe incorrect");
+        const errorMsg = data?.error || "Mot de passe incorrect";
+        toast.error(errorMsg);
         setLoading(false);
         return;
       }
 
-      localStorage.setItem("admin_token", data.token);
+      sessionStorage.setItem("admin_token", data.token);
       toast.success("Accès administrateur accordé !");
       navigate("/admin-panel");
     } catch (error: any) {

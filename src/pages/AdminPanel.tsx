@@ -52,7 +52,7 @@ export default function AdminPanel() {
   }, []);
 
   const checkAdminStatus = async () => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     if (!token) {
       navigate("/admin-login");
       return;
@@ -64,6 +64,7 @@ export default function AdminPanel() {
 
     if (error || !data?.ok) {
       toast.error("Accès refusé - Administrateurs uniquement");
+      sessionStorage.removeItem("admin_token");
       navigate("/admin-login");
       return;
     }
@@ -74,7 +75,7 @@ export default function AdminPanel() {
   };
 
   const fetchBannedUsers = async () => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "list_banned", token },
     });
@@ -90,7 +91,7 @@ export default function AdminPanel() {
       return;
     }
 
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "ban_user", token, username },
     });
@@ -105,7 +106,7 @@ export default function AdminPanel() {
   };
 
   const unbanUser = async (id: string) => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "unban_user", token, oderId: id },
     });
@@ -119,7 +120,7 @@ export default function AdminPanel() {
   };
 
   const fetchReports = async () => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "list_reports", token },
     });
@@ -132,7 +133,7 @@ export default function AdminPanel() {
   };
 
   const fetchUsers = async () => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "list_users", token },
     });
@@ -150,7 +151,7 @@ export default function AdminPanel() {
       return;
     }
 
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "add_role", token, username, role },
     });
@@ -165,7 +166,7 @@ export default function AdminPanel() {
   };
 
   const resolveReport = async (reportId: string, action: "resolved" | "dismissed") => {
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "resolve_report", token, reportId, status: action },
     });
@@ -181,7 +182,7 @@ export default function AdminPanel() {
   const deleteProduct = async (productId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce produit ?")) return;
 
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "delete_product", token, productId },
     });
@@ -197,7 +198,7 @@ export default function AdminPanel() {
   const deleteComment = async (commentId: string) => {
     if (!confirm("Êtes-vous sûr de vouloir supprimer ce commentaire ?")) return;
 
-    const token = localStorage.getItem("admin_token");
+    const token = sessionStorage.getItem("admin_token");
     const { data, error } = await supabase.functions.invoke("admin-session", {
       body: { action: "delete_comment", token, commentId },
     });
